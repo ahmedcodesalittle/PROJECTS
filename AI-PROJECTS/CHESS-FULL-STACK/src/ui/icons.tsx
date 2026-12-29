@@ -1,0 +1,48 @@
+import type { ReactNode } from 'react';
+
+function Icon({ children }: { children: ReactNode }) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      width="20"
+      height="20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {children}
+    </svg>
+  );
+}
+
+export const SoundOnIcon = () => (
+  <Icon>
+    <path d="M3 8v4h3l4 3.5v-11L6 8z" />
+    <path d="M13 7.6c1.2 1.3 1.2 3.5 0 4.8M15.4 5.2c2.6 2.7 2.6 6.9 0 9.6" />
+  </Icon>
+);
+
+export const SoundOffIcon = () => (
+  <Icon>
+    <path d="M3 8v4h3l4 3.5v-11L6 8z" />
+    <path d="M13.5 8l4 4M17.5 8l-4 4" />
+  </Icon>
+);
+
+export const TurnIcon = () => (
+  <Icon>
+    <path d="M4 8.5C5 5.4 8.3 3.6 11.5 4.300c2 .4 3.5 1.7 4.4 3.400M16.4 4.200l-.4 3.7-3.6-.5" />
+    <path d="M16 11.500c-1 3.1-4.3 4.9-7.5 4.2-2-.4-3.5-1.7-4.4-3.400M3.6 15.800l.4-3.7 3.6.5" />
+  </Icon>
+);
+
+/** One line of play, and the branch that leaves it. */
+export const SidelineMark = () => (
+  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+    <path d="M7 2.500v19M7 14.500c0-4.5 9.5-3 9.5-8.5" strokeLinecap="round" />
+    <circle cx="16.5" cy="4.5" r="2.2" fill="currentColor" stroke="none" />
+  </svg>
+);

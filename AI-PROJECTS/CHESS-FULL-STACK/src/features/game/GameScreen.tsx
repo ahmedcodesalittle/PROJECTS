@@ -1,0 +1,195 @@
+'use client';
+
+import type { Color } from 'chess.js';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { Board } from '@/features/board/Board';
+import { arrive } from '@/features/board/arrival';
+import { unlockSoundOnFirstTouch, useSoundSettings } from '@/lib/sound';
+import { Button } from '@/ui/Button';
+import { GameControls } from './GameControls';
+import { MoveList } from './MoveList';
+import { PlayerRow } from './PlayerRow';
+import { LOW_TIME, timeLeft } from './clock';
+import type { Game, Position } from './game';
+import { useGame } from './gameStore';
+import { opponent } from './result';
+import { markSeen } from './savedGames';
+import { sayMove, sayResult } from './wording';
+
+/** The piece should land before the table turns. */
+const TURN_AFTER = 460;
+
+export function GameScreen({ id }: { id: string }) {
+  const { game, position, missing } = useGame();
+
+  useEffect(() => {
+    useGame.getState().open(id);
+    return unlockSoundOnFirstTouch();
+  }, [id]);
+
+  if (missing) {
+    return (
+      <main className="mx-auto flex max-w-120 flex-col items-start gap-5 px-5 py-13">
+        <h1 className="text-title font-bold">That game isn&apos;t on this device</h1>
+        <p className="text-muted">Games are saved in the browser they were played in. It may have been cleared since.</p>
+        <Link href="/" className="button button-filled">
+          Set up a new game
+        </Link>
+      </main>
+    );
+  }
+
+  return game && position && game.id === id ? <Table key={id} game={game} position={position} /> : <main />;
+}
+
+function Table({ game, position }: { game: Game; position: Position }) {
+  const router = useRouter();
+  const store = useGame.getState();
+  const saveFailed = useGame((state) => state.saveFailed);
+  const now = useClockTick(game);
+
+  const side = position.chess.turn();
+  const [facing, setFacing] = useState<Color>(game.turnBoard && !game.result ? side : 'w');
+  const [kingHasFallen, setKingHasFallen] = useState(false);
+
+  const { result, clock, names } = game;
+  const showResult = result && (result.ending !== 'checkmate' || kingHasFallen);
+  const hurried = clock !== null && Math.min(timeLeft(clock, 'w', now), timeLeft(clock, 'b', now)) < LOW_TIME;
+  const lastMove = position.moves.at(-1);
+
+  useEffect(() => {
+    arrive();
+  }, []);
+
+  useEffect(() => {
+    if (!game.turnBoard || result) return;
+    const timer = window.setTimeout(() => setFacing(side), TURN_AFTER);
+    return () => window.clearTimeout(timer);
+  }, [game.turnBoard, result, side]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const typing = event.target instanceof HTMLInputElement;
+      if (event.key.toLowerCase() === 'm' && !typing && !event.ctrlKey && !event.metaKey) {
+        useSoundSettings.getState().toggleMute();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const player = (color: Color) => (
+    <PlayerRow
+      side={color}
+      name={names[color]}
+      pieces={position.pieces}
+      taken={position.taken}
+      toMove={!result && side === color}
+      clock={clock}
+      now={now}
+    />
+  );
+
+  function playAgain() {
+    const id = store.begin({
+      names: { w: names.b, b: names.w },
+      minutes: game.minutes,
+      turnBoard: game.turnBoard,
+    });
+    router.push(`/play/${id}`);
+  }
+
+  return (
+    <main className="table-layout" data-playing="">
+      <div className="table-far">{player(opponent(facing))}</div>
+      <div className="table-board">
+        <Board
+          position={position}
+          facing={facing}
+          playable={!result}
+          hurried={hurried}
+          onTurn={store.move}
+          onCheckmateShown={() => setKingHasFallen(true)}
+        />
+      </div>
+      <div className="table-near">{player(facing)}</div>
+
+      <div className="table-moves">
+        {showResult && (
+          <section className="result" aria-label="Result">
+            <h1 className="text-heading font-bold">{sayResult(result, names).headline}</h1>
+            <p className="font-story text-story">
+              {sayResult(result, names).detail} {countMoves(position.moves.length)}
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button look="filled" onClick={playAgain}>
+                Play again, swap sides
+              </Button>
+              <Link href="/" className="button button-outlined">
+                New game
+              </Link>
+            </div>
+          </section>
+        )}
+        <MoveList moves={position.moves} />
+      </div>
+
+      <div className="table-controls">
+        <GameControls
+          names={names}
+          side={side}
+          over={Boolean(result)}
+          onFlip={() => setFacing(opponent)}
+          onResign={store.resign}
+          onDraw={store.agreeDraw}
+        />
+        {saveFailed && (
+          <p role="alert" className="mt-2 text-small">
+            This browser won&apos;t let Sideline save. Keep this tab open until you finish the game.
+          </p>
+        )}
+      </div>
+
+      <p className="sr-only" aria-live="polite">
+        {lastMove && sayMove(lastMove, { check: position.chess.isCheck(), result })}
+        {result && ` ${sayResult(result, names).headline}. ${sayResult(result, names).detail}`}
+      </p>
+    </main>
+  );
+}
+
+function countMoves(plies: number): string {
+  const moves = Math.ceil(plies / 2);
+  return moves === 0 ? '' : `${moves} ${moves === 1 ? 'move' : 'moves'}.`;
+}
+
+/** Re-renders ten times a second while a clock runs, and calls time when a flag falls. */
+function useClockTick(game: Game): number {
+  const [now, setNow] = useState(() => Date.now());
+  const running = Boolean(game.clock?.running) && !game.result;
+
+  useEffect(() => {
+    if (!running) return;
+    let lastMark = 0;
+    const tick = () => {
+      const time = Date.now();
+      setNow(time);
+      useGame.getState().checkFlag();
+      if (time - lastMark > 2000) {
+        lastMark = time;
+        markSeen(game.id, time);
+      }
+    };
+    tick();
+    const timer = window.setInterval(tick, 100);
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', tick);
+    };
+  }, [running, game.id]);
+
+  return now;
+}
