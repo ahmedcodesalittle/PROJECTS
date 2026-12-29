@@ -1,3 +1,4 @@
+import type { BotId } from '@/features/bots/roster';
 import type { Game } from '@/features/game/game';
 import type { Ending } from '@/features/game/result';
 
@@ -26,4 +27,12 @@ export function resultLine(game: Game): string {
   const how = BY[result.ending] ?? '';
   const outcome = outcomeOf(game);
   return `${outcome === 'won' ? 'Won' : outcome === 'lost' ? 'Lost' : `${names[result.winner]} won`} ${how}`.trim();
+}
+
+export type BotRecord = { bot: BotId; won: number; lost: number; drawn: number };
+
+export function recordAgainst(bot: BotId, games: Game[]): BotRecord {
+  const outcomes = games.filter((game) => game.bot?.id === bot).map(outcomeOf);
+  const count = (outcome: Outcome) => outcomes.filter((each) => each === outcome).length;
+  return { bot, won: count('won'), lost: count('lost'), drawn: count('drawn') };
 }

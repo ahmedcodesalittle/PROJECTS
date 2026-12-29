@@ -1,9 +1,7 @@
 import type { TrackedPiece } from '@/features/game/pieces';
 import { PIECE_NAMES } from '@/features/game/wording';
+import { PieceArt } from '@/ui/PieceArt';
 import { seatOf, seatTransform } from './squares';
-
-const art = (color: string, type: TrackedPiece['type']) =>
-  `/pieces/wood/${color === 'w' ? 'white' : 'black'}-${PIECE_NAMES[type]}.webp`;
 
 type PieceProps = {
   piece: TrackedPiece;
@@ -26,14 +24,9 @@ export function Piece({ piece, taken = false, justPromoted = false, witness = fa
       style={{ transform: seatTransform(seatOf(piece.square)) }}
     >
       <div className="piece-upright">
-        {/* eslint-disable-next-line @next/next/no-img-element -- already sized and compressed, and there are 32 of them */}
-        <img src={`/pieces/shadows/${PIECE_NAMES[piece.type]}.webp`} alt="" data-part="shadow" draggable={false} />
-        {justPromoted && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={art(piece.color, 'p')} alt="" data-part="former-pawn" draggable={false} />
-        )}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={art(piece.color, piece.type)} alt="" data-part="body" draggable={false} />
+        <span className="art" data-art={`shadow-${PIECE_NAMES[piece.type]}`} data-part="shadow" />
+        {justPromoted && <PieceArt color={piece.color} type="p" part="former-pawn" />}
+        <PieceArt color={piece.color} type={piece.type} part="body" />
       </div>
     </div>
   );

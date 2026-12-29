@@ -1,5 +1,5 @@
-/** Felt, cherry, brass, maple and walnut: cut from the same things as the board. */
-const COLOURS = ['#1f5b3f', '#2f7d58', '#a3262a', '#d9a441', '#f3d28b', '#f5ebda', '#7a4a2a'];
+import { prefersReducedMotion } from '@/lib/animation';
+
 const PIECES = 230;
 const LASTS = 4200;
 const GRAVITY = 1150;
@@ -23,7 +23,7 @@ type Scrap = {
 
 const between = (low: number, high: number) => low + Math.random() * (high - low);
 
-function scrap(side: -1 | 1, box: DOMRect): Scrap {
+function scrap(side: -1 | 1, box: DOMRect, colours: string[]): Scrap {
   const lean = between(0.12, 0.62);
   const power = between(0.75, 1.35) * Math.max(900, box.height * 2);
   const curled = Math.random() < 0.28;
@@ -34,7 +34,7 @@ function scrap(side: -1 | 1, box: DOMRect): Scrap {
     vy: -Math.cos(lean) * power,
     width: curled ? between(18, 30) : between(9, 15),
     height: curled ? between(4, 6) : between(6, 11),
-    colour: COLOURS[Math.floor(Math.random() * COLOURS.length)],
+    colour: colours[Math.floor(Math.random() * colours.length)],
     angle: between(0, Math.PI * 2),
     spin: between(-5, 5),
     flutter: between(0, Math.PI * 2),
@@ -45,7 +45,7 @@ function scrap(side: -1 | 1, box: DOMRect): Scrap {
 
 /** Fires from both lower corners of the board, over everything and in the way of nothing. Returns a way to stop early. */
 export function throwConfetti(board: Element): () => void {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
+  if (prefersReducedMotion()) return () => {};
 
   const canvas = document.createElement('canvas');
   const pen = canvas.getContext('2d');
@@ -58,7 +58,9 @@ export function throwConfetti(board: Element): () => void {
   document.body.append(canvas);
 
   const box = board.getBoundingClientRect();
-  const scraps = Array.from({ length: PIECES }, (_, index) => scrap(index % 2 ? 1 : -1, box));
+  // Each theme cuts its confetti from the same things as its board.
+  const colours = getComputedStyle(board).getPropertyValue('--confetti').split(',').map((colour) => colour.trim());
+  const scraps = Array.from({ length: PIECES }, (_, index) => scrap(index % 2 ? 1 : -1, box, colours));
   const started = performance.now();
   let before = started;
   let frame = 0;

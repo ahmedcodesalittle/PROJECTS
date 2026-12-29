@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Board } from '@/features/board/Board';
 import { arrive } from '@/features/board/arrival';
+import { useSettings, useSettled } from '@/features/settings/settings';
 import { unlockSoundOnFirstTouch } from '@/lib/sound';
 import { SetupPanel } from './SetupPanel';
 import { type Turn, openingPosition } from './game';
@@ -19,6 +20,8 @@ export function HomeScreen() {
   const [position, setPosition] = useState(openingPosition);
   const [setup, setSetup] = useState(FIRST_SETUP);
   const [leaving, setLeaving] = useState(false);
+  const ownName = useSettings((settings) => settings.name);
+  const settled = useSettled();
 
   const facing = setup.against === 'character' && setup.side === 'b' ? 'b' : 'w';
 
@@ -31,7 +34,7 @@ export function HomeScreen() {
     if (leaving) return;
     setLeaving(true);
     // Moving a white piece settles the question of who plays White.
-    const id = begin(optionsFrom(firstTurn ? { ...setup, side: 'w' } : setup, Math.random));
+    const id = begin(optionsFrom(firstTurn ? { ...setup, side: 'w' } : setup, Math.random, ownName.trim()));
     if (firstTurn && move(firstTurn)) {
       const { position: moved } = useGame.getState();
       if (moved) setPosition(moved);
@@ -47,7 +50,7 @@ export function HomeScreen() {
         <Board position={position} facing={facing} playable={!leaving && facing === 'w'} onTurn={start} />
       </div>
       <div className="table-side">
-        <SetupPanel setup={setup} onChange={setSetup} onStart={() => start()} />
+        <SetupPanel whiteIs={(settled && ownName.trim()) || 'White'} setup={setup} onChange={setSetup} onStart={() => start()} />
       </div>
     </main>
   );

@@ -3,10 +3,12 @@
 import type { Color } from 'chess.js';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Board } from '@/features/board/Board';
 import { arrive } from '@/features/board/arrival';
 import { useBotOpponent } from '@/features/bots/useBotOpponent';
+import { useSettings } from '@/features/settings/settings';
+import { readAloud } from '@/lib/readAloud';
 import { playSound, unlockSoundOnFirstTouch, useSoundSettings } from '@/lib/sound';
 import { Button } from '@/ui/Button';
 import { Notice } from '@/ui/Notice';
@@ -62,6 +64,7 @@ function Table({ game, position }: { game: Game; position: Position }) {
   const [askedForDraw, setAskedForDraw] = useState<number | null>(null);
   const [kingHasFallen, setKingHasFallen] = useState(false);
   const [alreadyOver] = useState(Boolean(game.result));
+  const { name: ownName, favourite } = useSettings();
 
   const { result, clock, names } = game;
   const showResult = result && (result.ending !== 'checkmate' || kingHasFallen);
@@ -87,6 +90,16 @@ function Table({ game, position }: { game: Game; position: Position }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [alreadyOver, Boolean(showResult)]);
 
+  const heard = useRef(position.moves.length);
+  useEffect(() => {
+    const isNew = position.moves.length > heard.current;
+    heard.current = position.moves.length;
+    const latest = position.moves.at(-1);
+    if (!isNew || !latest || !useSettings.getState().readAloud) return;
+    const outcome = result ? ` ${sayResult(result, names).headline}.` : '';
+    readAloud(sayMove(latest, { check: position.chess.isCheck(), result }) + outcome);
+  }, [position, result, names]);
+
   useEffect(() => {
     if (!game.turnBoard || result) return;
     const timer = window.setTimeout(() => setFacing(side), TURN_AFTER);
@@ -107,8 +120,9 @@ function Table({ game, position }: { game: Game; position: Position }) {
   const row = (color: Color) => (
     <PlayerRow
       side={color}
-      name={names[color]}
+      name={bot && color === player ? ownName.trim() || names[color] : names[color]}
       bot={bot?.side === color ? bot.id : undefined}
+      favourite={bot && color === player ? favourite : undefined}
       pieces={position.pieces}
       taken={position.taken}
       toMove={!result && side === color}

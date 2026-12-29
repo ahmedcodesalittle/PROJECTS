@@ -192,7 +192,7 @@ test('the board turns, and taps still land on the right square', async ({ page }
     await page.waitForTimeout(1250);
   }
   await expect(page.locator('.board-frame')).toHaveAttribute('data-facing', 'b');
-  await expect(page.locator('.captured img')).toHaveCount(1);
+  await expect(page.locator('.captured-piece')).toHaveCount(1);
 });
 
 test('promotion asks which piece', async ({ page }) => {

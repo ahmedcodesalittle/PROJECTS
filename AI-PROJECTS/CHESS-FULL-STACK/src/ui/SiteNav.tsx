@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 const PAGES = [
   { href: '/games', label: 'Games' },
   { href: '/puzzles', label: 'Puzzles' },
+  { href: '/settings', label: 'Settings' },
 ];
 
 export function SiteNav() {
@@ -13,7 +14,7 @@ export function SiteNav() {
   return (
     <nav className="site-nav" aria-label="Main">
       {PAGES.map(({ href, label }) => (
-        <Link key={href} href={href} aria-current={here === href ? 'page' : undefined}>
+        <Link key={href} href={href} aria-current={here.startsWith(href) ? 'page' : undefined}>
           {label}
         </Link>
       ))}

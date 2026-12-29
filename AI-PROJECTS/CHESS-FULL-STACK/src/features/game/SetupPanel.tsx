@@ -27,12 +27,14 @@ const SIDES: { label: string; value: Setup['side'] }[] = [
 ];
 
 type SetupPanelProps = {
+  /** Who White is if nobody types a name. */
+  whiteIs: string;
   setup: Setup;
   onChange: (setup: Setup) => void;
   onStart: () => void;
 };
 
-export function SetupPanel({ setup, onChange, onStart }: SetupPanelProps) {
+export function SetupPanel({ whiteIs, setup, onChange, onStart }: SetupPanelProps) {
   const [unfinished, setUnfinished] = useState<Game | null>(null);
   const [due, setDue] = useState(0);
   const change = (changes: Partial<Setup>) => onChange({ ...setup, ...changes });
@@ -100,7 +102,7 @@ export function SetupPanel({ setup, onChange, onStart }: SetupPanelProps) {
           />
         </>
       ) : (
-        <PlayerNames names={setup.names} onChange={(names) => change({ names })} />
+        <PlayerNames whiteIs={whiteIs} names={setup.names} onChange={(names) => change({ names })} />
       )}
 
       <Choices legend="Minutes each" options={CLOCKS} value={setup.minutes} onChange={(minutes) => change({ minutes })} />
@@ -138,9 +140,9 @@ function ContinueLink({ game }: { game: Game }) {
   );
 }
 
-type PlayerNamesProps = { names: Setup['names']; onChange: (names: Setup['names']) => void };
+type PlayerNamesProps = { whiteIs: string; names: Setup['names']; onChange: (names: Setup['names']) => void };
 
-function PlayerNames({ names, onChange }: PlayerNamesProps) {
+function PlayerNames({ whiteIs, names, onChange }: PlayerNamesProps) {
   const sides: [Color, string][] = [
     ['w', 'White'],
     ['b', 'Black'],
@@ -154,7 +156,7 @@ function PlayerNames({ names, onChange }: PlayerNamesProps) {
             className="field"
             value={names[side]}
             maxLength={20}
-            placeholder={label}
+            placeholder={side === 'w' ? whiteIs : label}
             autoComplete="off"
             onChange={(event) => onChange({ ...names, [side]: event.target.value })}
           />

@@ -6,9 +6,13 @@ import { Portrait } from '@/features/bots/Portrait';
 import { ROSTER, STRENGTHS } from '@/features/bots/roster';
 import type { Game } from '@/features/game/game';
 import { allGames } from '@/features/game/savedGames';
+import { Button } from '@/ui/Button';
 import { Choices } from '@/ui/Choices';
 import { Notice } from '@/ui/Notice';
+import { PieceArt } from '@/ui/PieceArt';
 import { type Outcome, opponentOf, outcomeOf, resultLine } from './summary';
+
+const PAGE = 30;
 
 const RESULTS: { label: string; value: Outcome | 'all' }[] = [
   { label: 'All', value: 'all' },
@@ -21,6 +25,7 @@ export function GamesScreen() {
   const [games, setGames] = useState<Game[] | null>(null);
   const [against, setAgainst] = useState('everyone');
   const [outcome, setOutcome] = useState<Outcome | 'all'>('all');
+  const [room, setRoom] = useState(PAGE);
 
   useEffect(() => {
     allGames().then(setGames, () => setGames([]));
@@ -35,11 +40,13 @@ export function GamesScreen() {
     );
   }
 
-  const shown = games.filter(
+  const matching = games.filter(
     (game) =>
       (against === 'everyone' || (game.bot?.id ?? 'person') === against) &&
       (outcome === 'all' || outcomeOf(game) === outcome),
   );
+  const shown = matching.slice(0, room);
+  const hidden = matching.length - shown.length;
 
   return (
     <main className="games">
@@ -71,6 +78,11 @@ export function GamesScreen() {
           ))}
         </ul>
       )}
+      {hidden > 0 && (
+        <Button className="mt-5" onClick={() => setRoom(room + PAGE)}>
+          Show {Math.min(hidden, PAGE)} more
+        </Button>
+      )}
     </main>
   );
 }
@@ -84,10 +96,10 @@ function Row({ game }: { game: Game }) {
         {bot ? (
           <Portrait bot={bot.id} size={44} />
         ) : (
-          ['white', 'black'].map((colour) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={colour} src={`/pieces/wood/${colour}-pawn.webp`} alt="" />
-          ))
+          <>
+            <PieceArt color="w" type="p" size={30} />
+            <PieceArt color="b" type="p" size={30} />
+          </>
         )}
       </span>
       <span className="min-w-0">

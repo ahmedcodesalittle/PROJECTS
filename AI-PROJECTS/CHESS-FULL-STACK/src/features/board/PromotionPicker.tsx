@@ -1,6 +1,7 @@
 import type { Color, PieceSymbol, Square } from 'chess.js';
 import { useEffect, useRef } from 'react';
 import { PIECE_NAMES } from '@/features/game/wording';
+import { PieceArt } from '@/ui/PieceArt';
 import { seatOf } from './squares';
 
 const CHOICES: PieceSymbol[] = ['q', 'n', 'r', 'b'];
@@ -34,12 +35,7 @@ export function PromotionPicker({ square, side, facing, onChoose, onCancel }: Pr
       >
         {CHOICES.map((piece, index) => (
           <button key={piece} ref={index === 0 ? first : undefined} onClick={() => onChoose(piece)}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={`/pieces/wood/${side === 'w' ? 'white' : 'black'}-${PIECE_NAMES[piece]}.webp`}
-              alt={PIECE_NAMES[piece]}
-              draggable={false}
-            />
+            <PieceArt color={side} type={piece} label={PIECE_NAMES[piece]} />
           </button>
         ))}
       </div>

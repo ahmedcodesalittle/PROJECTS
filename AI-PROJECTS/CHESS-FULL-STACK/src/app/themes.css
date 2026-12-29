@@ -1,0 +1,269 @@
+/*
+ * Colours and artwork for every look. Attribute selectors rather than :root, so a preview
+ * can wear a different theme from the page around it.
+ */
+[data-theme='wood'] {
+  --light-square: #cfa468;
+  --dark-square: #6b3f24;
+  --plain-light: #f1dcb4;
+  --plain-dark: #a8713f;
+  --mark: #f3d28b;
+  --trace: #e0a52f;
+  --bracket: #f3d28b;
+  --felt: #1f5b3f;
+  --label-on-light: #5b351d;
+  --label-on-dark: #f1dcb4;
+  --pawn-1: #f3d9a4;
+  --pawn-2: #dcb272;
+  --pawn-3: #a87843;
+  --pawn-ink: #3a1d0c;
+  --confetti: #1f5b3f, #2f7d58, #a3262a, #d9a441, #f3d28b, #f5ebda, #7a4a2a;
+  --board-image: url('/boards/wood.webp');
+  --white-king: url('/pieces/wood/white-king.webp');
+  --white-queen: url('/pieces/wood/white-queen.webp');
+  --white-rook: url('/pieces/wood/white-rook.webp');
+  --white-bishop: url('/pieces/wood/white-bishop.webp');
+  --white-knight: url('/pieces/wood/white-knight.webp');
+  --white-pawn: url('/pieces/wood/white-pawn.webp');
+  --black-king: url('/pieces/wood/black-king.webp');
+  --black-queen: url('/pieces/wood/black-queen.webp');
+  --black-rook: url('/pieces/wood/black-rook.webp');
+  --black-bishop: url('/pieces/wood/black-bishop.webp');
+  --black-knight: url('/pieces/wood/black-knight.webp');
+  --black-pawn: url('/pieces/wood/black-pawn.webp');
+}
+
+[data-theme='wood'][data-mode='light'] {
+  color-scheme: light;
+  --bg: #e4d3b8;
+  --surface: #f5ebda;
+  --line: #cbb08a;
+  --text: #2b1a10;
+  --muted: #6b4e38;
+  --accent: #1f5b3f;
+  --on-accent: #ffffff;
+  --frame: #3a2114;
+  --inlay: #c9a36a;
+  --alarm: #a3262a;
+  --plate: transparent;
+}
+
+[data-theme='wood'][data-mode='dark'] {
+  color-scheme: dark;
+  --bg: #1e130c;
+  --surface: #2b1c12;
+  --line: #4c3423;
+  --text: #f2e4cf;
+  --muted: #bfa285;
+  --accent: #7dbb93;
+  --on-accent: #1e130c;
+  --frame: #3a2114;
+  --inlay: #b8935d;
+  --alarm: #c4454a;
+  --plate: #d8bd92;
+}
+
+[data-theme='paper'] {
+  --light-square: #ffffff;
+  --dark-square: #9c9c9c;
+  --plain-light: #ffffff;
+  --plain-dark: #a9a9a9;
+  --mark: #ffe27a;
+  --trace: #ffd02e;
+  --bracket: #a3262a;
+  --felt: #a3262a;
+  --label-on-light: #4c4c4c;
+  --label-on-dark: #1d1d1d;
+  --pawn-1: #ffffff;
+  --pawn-2: #f4f3ee;
+  --pawn-3: #d9d8d2;
+  --pawn-ink: #4c4c4c;
+  --confetti: #ffffff, #e6e5df, #bdbcb6, #5a5a58, #a3262a, #d4484c, #ffd02e;
+  --board-image: url('/boards/paper.webp');
+  --white-king: url('/pieces/paper/white-king.webp');
+  --white-queen: url('/pieces/paper/white-queen.webp');
+  --white-rook: url('/pieces/paper/white-rook.webp');
+  --white-bishop: url('/pieces/paper/white-bishop.webp');
+  --white-knight: url('/pieces/paper/white-knight.webp');
+  --white-pawn: url('/pieces/paper/white-pawn.webp');
+  --black-king: url('/pieces/paper/black-king.webp');
+  --black-queen: url('/pieces/paper/black-queen.webp');
+  --black-rook: url('/pieces/paper/black-rook.webp');
+  --black-bishop: url('/pieces/paper/black-bishop.webp');
+  --black-knight: url('/pieces/paper/black-knight.webp');
+  --black-pawn: url('/pieces/paper/black-pawn.webp');
+}
+
+[data-theme='paper'][data-mode='light'] {
+  color-scheme: light;
+  --bg: #f1f1ef;
+  --surface: #ffffff;
+  --line: #cfcfcb;
+  --text: #232323;
+  --muted: #5c5c5a;
+  --accent: #a3262a;
+  --on-accent: #ffffff;
+  --frame: #ffffff;
+  --inlay: #5c5c5a;
+  --alarm: #a3262a;
+  --plate: transparent;
+  --fold: #dededb;
+}
+
+[data-theme='paper'][data-mode='dark'] {
+  color-scheme: dark;
+  --bg: #1d1d1e;
+  --surface: #28282a;
+  --line: #414143;
+  --text: #ecebe7;
+  --muted: #a9a8a4;
+  --accent: #e5777a;
+  --on-accent: #1d1d1e;
+  --frame: #333335;
+  --inlay: #b5b4af;
+  --alarm: #c4454a;
+  --plate: #d9d8d3;
+  --fold: #4a4a4d;
+}
+
+[data-theme='stone'] {
+  --light-square: #94979a;
+  --dark-square: #1f2123;
+  --plain-light: #cdd3d8;
+  --plain-dark: #737c85;
+  --mark: #cfe0ff;
+  --trace: #5f93dd;
+  --bracket: #cfe0ff;
+  --felt: #234b8c;
+  --label-on-light: #15171a;
+  --label-on-dark: #cfd5da;
+  --pawn-1: #ffffff;
+  --pawn-2: #e4e2dd;
+  --pawn-3: #aaa9a7;
+  --pawn-ink: #33353a;
+  --confetti: #234b8c, #5f93dd, #cfe0ff, #f3f1ec, #a9b0b5, #3f444a, #c9a24b;
+  --board-image: url('/boards/stone.webp');
+  --white-king: url('/pieces/stone/white-king.webp');
+  --white-queen: url('/pieces/stone/white-queen.webp');
+  --white-rook: url('/pieces/stone/white-rook.webp');
+  --white-bishop: url('/pieces/stone/white-bishop.webp');
+  --white-knight: url('/pieces/stone/white-knight.webp');
+  --white-pawn: url('/pieces/stone/white-pawn.webp');
+  --black-king: url('/pieces/stone/black-king.webp');
+  --black-queen: url('/pieces/stone/black-queen.webp');
+  --black-rook: url('/pieces/stone/black-rook.webp');
+  --black-bishop: url('/pieces/stone/black-bishop.webp');
+  --black-knight: url('/pieces/stone/black-knight.webp');
+  --black-pawn: url('/pieces/stone/black-pawn.webp');
+}
+
+[data-theme='stone'][data-mode='light'] {
+  color-scheme: light;
+  --bg: #dde0e2;
+  --surface: #f0f2f3;
+  --line: #b7bdc1;
+  --text: #1a1d20;
+  --muted: #50585e;
+  --accent: #234b8c;
+  --on-accent: #ffffff;
+  --frame: #3b4046;
+  --inlay: #b9c1c7;
+  --alarm: #a3262a;
+  --plate: transparent;
+  --chisel-light: #ffffff;
+  --chisel-dark: #8b949b;
+}
+
+[data-theme='stone'][data-mode='dark'] {
+  color-scheme: dark;
+  --bg: #131517;
+  --surface: #1d2023;
+  --line: #363b40;
+  --text: #e7eaec;
+  --muted: #a0a8ae;
+  --accent: #8fb2ea;
+  --on-accent: #131517;
+  --frame: #2a2e33;
+  --inlay: #a0a8ae;
+  --alarm: #c4454a;
+  --plate: #c3c9ce;
+  --chisel-light: #4a5158;
+  --chisel-dark: #000000;
+}
+
+.art {
+  display: block;
+  background: center / contain no-repeat;
+}
+
+.art[data-art='white-king'] {
+  background-image: var(--white-king);
+}
+
+.art[data-art='white-queen'] {
+  background-image: var(--white-queen);
+}
+
+.art[data-art='white-rook'] {
+  background-image: var(--white-rook);
+}
+
+.art[data-art='white-bishop'] {
+  background-image: var(--white-bishop);
+}
+
+.art[data-art='white-knight'] {
+  background-image: var(--white-knight);
+}
+
+.art[data-art='white-pawn'] {
+  background-image: var(--white-pawn);
+}
+
+.art[data-art='black-king'] {
+  background-image: var(--black-king);
+}
+
+.art[data-art='black-queen'] {
+  background-image: var(--black-queen);
+}
+
+.art[data-art='black-rook'] {
+  background-image: var(--black-rook);
+}
+
+.art[data-art='black-bishop'] {
+  background-image: var(--black-bishop);
+}
+
+.art[data-art='black-knight'] {
+  background-image: var(--black-knight);
+}
+
+.art[data-art='black-pawn'] {
+  background-image: var(--black-pawn);
+}
+
+.art[data-art='shadow-king'] {
+  background-image: url('/pieces/shadows/king.webp');
+}
+
+.art[data-art='shadow-queen'] {
+  background-image: url('/pieces/shadows/queen.webp');
+}
+
+.art[data-art='shadow-rook'] {
+  background-image: url('/pieces/shadows/rook.webp');
+}
+
+.art[data-art='shadow-bishop'] {
+  background-image: url('/pieces/shadows/bishop.webp');
+}
+
+.art[data-art='shadow-knight'] {
+  background-image: url('/pieces/shadows/knight.webp');
+}
+
+.art[data-art='shadow-pawn'] {
+  background-image: url('/pieces/shadows/pawn.webp');
+}

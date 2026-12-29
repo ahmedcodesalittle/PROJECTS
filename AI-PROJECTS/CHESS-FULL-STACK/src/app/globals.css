@@ -1,22 +1,36 @@
 @import 'tailwindcss';
+@import './themes.css';
 
-:root {
-  color-scheme: light;
-  --bg: #e4d3b8;
-  --surface: #f5ebda;
-  --line: #cbb08a;
-  --text: #2b1a10;
-  --muted: #6b4e38;
-  --accent: #1f5b3f;
-  --on-accent: #ffffff;
+/* Where the coordinates sit. Set by the page, or by a preview for itself. */
+[data-coordinates] {
+  --frame-room: 0px;
+  --label-display: flex;
+  --label-inset: 0px;
+  --label-room: 17px;
+  --label-place: end;
+  --label-odd: var(--label-on-dark);
+  --label-even: var(--label-on-light);
+}
 
-  /* The wood itself, also used before the board image arrives. */
-  --light-square: #cfa468;
-  --dark-square: #6b3f24;
-  --frame: #3a2114;
-  --inlay: #c9a36a;
-  --mark: #f3d28b;
-  --trace: #e0a52f;
+[data-coordinates='off'] {
+  --label-display: none;
+}
+
+@media (min-width: 900px) {
+  [data-coordinates] {
+    --frame-room: 14px;
+    --label-inset: 14px;
+  }
+
+  [data-coordinates='outside'] {
+    --frame-room: 26px;
+    --label-inset: 0px;
+    --label-room: 26px;
+    --label-place: center;
+    --label-odd: var(--inlay);
+    --label-even: var(--inlay);
+    --rank-place: center;
+  }
 }
 
 @theme {
@@ -122,7 +136,6 @@
   }
 
   .table-layout {
-    --frame-width: 0px;
     --board: min(100vw, 620px);
     display: grid;
     justify-content: center;
@@ -149,7 +162,6 @@
 
   @media (min-width: 900px) {
     .table-layout {
-      --frame-width: 26px;
       --board: min(100dvh - 104px, 100vw - 340px - 124px, 880px);
       grid-template-columns: var(--board) minmax(300px, 380px);
       column-gap: 52px;
@@ -210,6 +222,7 @@
   /* Board. Everything inside .board uses board coordinates; .board-plane turns it to face a player. */
 
   .board-frame {
+    --frame-width: var(--frame-room);
     position: relative;
     width: var(--board);
     aspect-ratio: 1;
@@ -228,7 +241,7 @@
   @media (min-width: 900px) {
     /* On the frame, not the rim: the light stays where it is when the board turns. */
     .board-frame {
-      box-shadow: 0 18px 30px -14px rgb(43 26 16 / 0.55);
+      box-shadow: 0 18px 30px -14px rgb(0 0 0 / 0.42);
     }
 
     .board-rim::before {
@@ -271,8 +284,18 @@
     position: absolute;
     inset: 0;
     background:
-      url('/boards/wood.webp') center / 100% 100%,
+      var(--board-image) center / 100% 100%,
       repeating-conic-gradient(var(--dark-square) 0 25%, var(--light-square) 0 50%) 0 0 / 25% 25%;
+  }
+
+  /* The same scene at night: the board dims, and the pieces catch what light there is. */
+  [data-mode='dark'] .board-surface {
+    filter: brightness(0.82);
+  }
+
+  [data-contrast='high'] .board-surface {
+    background: repeating-conic-gradient(var(--plain-dark) 0 25%, var(--plain-light) 0 50%) 0 0 / 25% 25%;
+    filter: none;
   }
 
   .cells {
@@ -326,7 +349,11 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: repeating-linear-gradient(135deg, #a3262a 0 4px, rgb(163 38 42 / 0.45) 4px 9px);
+    background: repeating-linear-gradient(
+      135deg,
+      var(--alarm) 0 4px,
+      color-mix(in srgb, var(--alarm) 45%, transparent) 4px 9px
+    );
   }
 
   .cell[data-target]::after {
@@ -334,7 +361,7 @@
     position: absolute;
     inset: 36%;
     border-radius: 50%;
-    background: var(--accent);
+    background: var(--felt);
     box-shadow: 0 0 0 2px var(--mark);
   }
 
@@ -343,20 +370,20 @@
     border-radius: 0;
     box-shadow: none;
     background:
-      linear-gradient(var(--mark) 0 0) 0 0 / 30% 4px,
-      linear-gradient(var(--mark) 0 0) 0 0 / 4px 30%,
-      linear-gradient(var(--mark) 0 0) 100% 0 / 30% 4px,
-      linear-gradient(var(--mark) 0 0) 100% 0 / 4px 30%,
-      linear-gradient(var(--mark) 0 0) 0 100% / 30% 4px,
-      linear-gradient(var(--mark) 0 0) 0 100% / 4px 30%,
-      linear-gradient(var(--mark) 0 0) 100% 100% / 30% 4px,
-      linear-gradient(var(--mark) 0 0) 100% 100% / 4px 30%;
+      linear-gradient(var(--bracket) 0 0) 0 0 / 30% 4px,
+      linear-gradient(var(--bracket) 0 0) 0 0 / 4px 30%,
+      linear-gradient(var(--bracket) 0 0) 100% 0 / 30% 4px,
+      linear-gradient(var(--bracket) 0 0) 100% 0 / 4px 30%,
+      linear-gradient(var(--bracket) 0 0) 0 100% / 30% 4px,
+      linear-gradient(var(--bracket) 0 0) 0 100% / 4px 30%,
+      linear-gradient(var(--bracket) 0 0) 100% 100% / 30% 4px,
+      linear-gradient(var(--bracket) 0 0) 100% 100% / 4px 30%;
     background-repeat: no-repeat;
   }
 
   .cell[data-target='castle']::after {
     inset: 5%;
-    border: 4px solid var(--accent);
+    border: 4px solid var(--felt);
     background: none;
     box-shadow:
       0 0 0 2px var(--mark),
@@ -375,12 +402,9 @@
     height: 12.5%;
   }
 
-  .piece img {
+  .piece [data-part] {
     position: absolute;
     inset: 3%;
-    width: 94%;
-    height: 94%;
-    max-width: none;
   }
 
   .piece[data-taken],
@@ -433,36 +457,51 @@
     }
   }
 
+  .coordinates {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+  }
+
   .coordinates span {
     display: grid;
-    place-items: center;
     flex: 1;
+    place-items: var(--label-place);
+    padding: 1px 3px;
     font-size: 13px;
     line-height: 1;
-    color: var(--inlay);
+    color: var(--label-odd);
+  }
+
+  .coordinates span:nth-child(even) {
+    color: var(--label-even);
   }
 
   .files,
   .ranks {
     position: absolute;
-    display: flex;
+    display: var(--label-display);
   }
 
   .files {
-    inset: auto var(--frame-width) 0;
-    height: var(--frame-width);
+    inset: auto var(--frame-width) var(--label-inset);
+    height: var(--label-room);
   }
 
   .ranks {
-    inset: var(--frame-width) auto var(--frame-width) 0;
-    width: var(--frame-width);
+    inset: var(--frame-width) auto var(--frame-width) var(--label-inset);
+    width: var(--label-room);
     flex-direction: column;
   }
 
-  @media (max-width: 899px) {
-    .coordinates {
-      display: none;
-    }
+  .ranks span {
+    place-items: var(--rank-place, start);
+    color: var(--label-even);
+  }
+
+  .ranks span:nth-child(even) {
+    color: var(--label-odd);
   }
 
   .promotion {
@@ -478,6 +517,10 @@
 
   .promotion[data-from='bottom'] {
     flex-direction: column-reverse;
+  }
+
+  .promotion .art {
+    height: 100%;
   }
 
   .promotion button {
@@ -789,6 +832,8 @@
   .portrait {
     display: block;
     flex-shrink: 0;
+    /* Dark hair needs something lighter behind it at night. */
+    background: var(--plate);
   }
 
   .button:disabled {
@@ -864,16 +909,11 @@
     color: var(--muted);
   }
 
-  .captured img {
-    width: 22px;
-    height: 22px;
-  }
-
-  .captured img[data-same] {
+  .captured-piece[data-same] {
     margin-left: -12px;
   }
 
-  .captured span {
+  .lead {
     margin-left: 4px;
   }
 
@@ -897,8 +937,8 @@
   }
 
   .player[data-to-move] .clock[data-low] {
-    background: #a3262a;
-    border-color: #a3262a;
+    background: var(--alarm);
+    border-color: var(--alarm);
     color: #fff;
   }
 
@@ -1105,7 +1145,7 @@
 
   .tree-stop {
     cursor: pointer;
-    fill: var(--frame);
+    fill: var(--text);
   }
 
   .tree-stop rect {
@@ -1118,7 +1158,7 @@
   }
 
   .tree-turn {
-    fill: #a3262a;
+    fill: var(--alarm);
     stroke: var(--bg);
     stroke-width: 1.5;
   }
@@ -1152,7 +1192,7 @@
   }
 
   .passage[data-shown] {
-    border-left-color: #a3262a;
+    border-left-color: var(--alarm);
   }
 
   .passage .button-plain,
@@ -1206,16 +1246,13 @@
 
   .compare-side {
     --board: var(--half);
-    --frame-width: 0px;
+    --frame-room: 0px;
+    --label-display: none;
     min-width: 0;
   }
 
   .compare-side h2 {
     padding: 0 20px 8px;
-  }
-
-  .compare-side .coordinates {
-    display: none;
   }
 
   .compare-side dl {
@@ -1317,13 +1354,12 @@
     align-self: end;
   }
 
-  .games-face img {
-    width: 30px;
-    height: 30px;
+  .games-face .art {
+    flex-shrink: 0;
     margin-bottom: 4px;
   }
 
-  .games-face img + img {
+  .games-face .art + .art {
     margin-left: -14px;
   }
 
@@ -1369,7 +1405,268 @@
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
+  /* What each material does to the panel in use. Wood has its inlaid double line, set where those panels are. */
+
+  [data-theme='paper'] :is(.continue, .trying, .player[data-to-move] .clock) {
+    outline: none;
+    border-color: var(--muted);
+    /* One corner folded over. */
+    background:
+      linear-gradient(to top right, var(--fold) 50%, var(--bg) 50%) top right / 14px 14px no-repeat,
+      var(--surface);
+  }
+
+  [data-theme='stone'] :is(.continue, .trying, .player[data-to-move] .clock) {
+    outline: none;
+    border-color: var(--chisel-dark) var(--chisel-light) var(--chisel-light) var(--chisel-dark);
+    box-shadow: inset 1px 1px 2px rgb(0 0 0 / 0.18);
+  }
+
+  [data-theme] .player[data-to-move] .clock[data-low] {
+    background: var(--alarm);
+    border-color: var(--alarm);
+  }
+
+  [data-theme='paper'] .board-rim {
+    border: 1px solid var(--line);
+  }
+
+  [data-theme='stone'] .board-rim {
+    box-shadow:
+      inset 1px 1px 0 rgb(255 255 255 / 0.16),
+      inset -1px -1px 0 rgb(0 0 0 / 0.5);
+  }
+
+  [data-moves='large'] .scoresheet {
+    font-size: 21px;
+  }
+
+  /* Settings */
+
+  .settings {
+    max-width: 1080px;
+    margin-inline: auto;
+    padding: 20px 20px 52px;
+  }
+
+  .settings-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .settings-nav a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+  }
+
+  .settings-back {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin-bottom: -20px;
+  }
+
+  .settings-page {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    min-width: 0;
+  }
+
+  .settings-page h2 {
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  @media (max-width: 899px) {
+    .settings[data-at='index'] .settings-page,
+    .settings[data-at='section'] .settings-nav {
+      display: none;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .settings {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      column-gap: 52px;
+      padding-top: 32px;
+    }
+
+    .settings-back {
+      display: none;
+    }
+
+    .settings-nav a {
+      min-height: 44px;
+      padding-left: 12px;
+      border: 0;
+      border-left: 2px solid var(--line);
+    }
+
+    .settings-nav a[aria-current] {
+      border-left-color: var(--accent);
+      font-weight: 500;
+    }
+  }
+
+  .theme-choice {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .theme-choice label {
+    cursor: pointer;
+  }
+
+  .theme-choice .theme-name {
+    display: flex;
+    align-items: center;
+    min-height: 32px;
+  }
+
+  .theme-choice label:has(:checked) .theme-name {
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+  }
+
+  .theme-choice label:has(:checked) .sample {
+    /* The page's own text colour. The accent here would be the sample's. */
+    outline: 3px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  .theme-choice label:has(:focus-visible) .sample {
+    outline: 3px dashed currentColor;
+    outline-offset: 2px;
+  }
+
+  /* The top left corner of the real board, four squares by two. */
+  .sample {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    aspect-ratio: 2;
+    overflow: hidden;
+  }
+
+  .sample .board-surface {
+    inset: 0 auto auto 0;
+    width: 200%;
+    height: 400%;
+  }
+
+  .sample .art {
+    position: relative;
+    aspect-ratio: 1;
+  }
+
+  .board-preview {
+    --board: min(100%, 460px);
+  }
+
+  .setting {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-height: 44px;
+    cursor: pointer;
+  }
+
+  .setting .tick {
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .slider {
+    width: min(100%, 320px);
+    height: 44px;
+    accent-color: var(--accent);
+  }
+
+  .favourites {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 58px));
+    gap: 8px;
+  }
+
+  .favourites .art {
+    aspect-ratio: 1;
+  }
+
+  .favourites label {
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    cursor: pointer;
+  }
+
+  .favourites label:has(:checked) {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent);
+    background: var(--surface);
+  }
+
+  .favourites label:has(:focus-visible) {
+    outline: 2px dashed var(--text);
+    outline-offset: 4px;
+  }
+
+  .record {
+    width: 100%;
+    max-width: 560px;
+    border-collapse: collapse;
+  }
+
+  .record :is(th, td) {
+    padding: 8px 12px 8px 0;
+    border-bottom: 1px solid var(--line);
+    text-align: right;
+    font-weight: 400;
+  }
+
+  .record thead th {
+    color: var(--muted);
+  }
+
+  .record :is(th, td):first-child {
+    text-align: left;
+  }
+
+  .prose {
+    max-width: 640px;
+    margin-inline: auto;
+    padding: 20px 20px 52px;
+  }
+
+  .prose h2 {
+    margin-top: 32px;
+    font-size: 21px;
+    font-weight: 700;
+  }
+
+  .prose :is(p, ul) {
+    margin-top: 8px;
+  }
+
+  .prose a {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+
+  [data-motion='reduced'] {
     .board-rim,
     .board-plane,
     .piece-upright {

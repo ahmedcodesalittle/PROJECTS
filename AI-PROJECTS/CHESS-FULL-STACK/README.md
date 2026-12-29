@@ -1,10 +1,12 @@
 # Sideline
 
-Chess on a wooden board you can almost pick up. In chess, a sideline is a less-played variation, and that is what this app is for: play a game, find where it turned, then try the move you missed.
+Chess on a wood, paper or stone board you can almost pick up. In chess, a sideline is a less-played variation, and that is what this app is for: play a game, find where it turned, then try the move you missed.
 
 ![A game in progress](docs/board.png)
 
 ![The story of a game, with a what-if branching off it](docs/review.png)
+
+![Wood, paper and stone, each in light and dark](docs/looks.png)
 
 ## What works today
 
@@ -12,13 +14,15 @@ Chess on a wooden board you can almost pick up. In chess, a sideline is a less-p
 - The story of every finished game: up to three moments that decided it, explained in plain words
 - What-ifs: go back to any move, play something else, and compare it with the real game
 - Your own mistakes come back as puzzles after 1, 3, 7 and 21 days
+- Wood, paper and stone boards, each in light and dark. Paper pieces fold and tear, stone ones shatter, and each has its own sounds
+- Settings for your name, board, coordinates, sounds, reduced motion, a high-contrast board, larger moves and moves read aloud
 - Two players on one device, with a board that turns to face whoever is moving
 - 5, 10 or 30 minutes each, or no clock
 - Drag, tap or keyboard, with moves read out to screen readers
 - Every rule: promotion, castling, en passant, stalemate, repetition, fifty moves, dead positions, and draws on time
 - Games are saved in the browser, listed, and can be picked up later or copied as PGN
 
-More boards, a 3D view, accounts and online play come next.
+A 3D view, accounts and online play come next.
 
 ## Running it
 
@@ -58,6 +62,8 @@ Each explanation has to be proved on the board before it is used: a piece really
 ## How it is put together
 
 `src/features/game` holds the rules, clocks and results as plain functions. `src/features/board` draws the position and animates it. A saved game is only its moves and clock, so the position is always replayed from the start.
+
+A look is a pair of attributes on the page, theme and mode. The colours live in `src/app/themes.css`, and how each material moves, breaks and falls at checkmate is in `src/features/board/manners`. The choice is applied before the first paint, so the page never flashes the wrong one.
 
 Clocks store the time left and the moment they started, never a countdown. A sleeping tab or a reload therefore cannot give anyone extra time. Closing a two-player game for more than 90 seconds pauses it.
 

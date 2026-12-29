@@ -1,11 +1,8 @@
 import { createScene, prefersReducedMotion } from '@/lib/animation';
 
-const ARRIVED = 'sideline:arrived';
+export const ARRIVED = 'sideline:arrived';
 const SHORTEST = 1100;
 const TILT = 620;
-
-/** Runs in the document head, before first paint, so a returning visitor never sees a flicker of the loader. */
-export const CHOOSE_FIRST_SCENE = `try{if(!sessionStorage.getItem('${ARRIVED}'))document.documentElement.dataset.scene='loading'}catch{}`;
 
 let underway = false;
 
@@ -57,10 +54,16 @@ export async function arrive(): Promise<void> {
 }
 
 function artworkReady(): Promise<unknown> {
-  const images = [...document.querySelectorAll<HTMLImageElement>('.pieces img')];
-  const board = new Image();
-  board.src = '/boards/wood.webp';
-  return Promise.allSettled([board, ...images].map((image) => image.decode()));
+  const pictures = [...document.querySelectorAll('.board-surface, .pieces .art')].flatMap(
+    (element) => getComputedStyle(element).backgroundImage.match(/url\("[^"]+"\)/g) ?? [],
+  );
+  return Promise.allSettled(
+    [...new Set(pictures)].map((picture) => {
+      const image = new Image();
+      image.src = picture.slice(5, -2);
+      return image.decode();
+    }),
+  );
 }
 
 const firstMover = (frame: HTMLElement) =>

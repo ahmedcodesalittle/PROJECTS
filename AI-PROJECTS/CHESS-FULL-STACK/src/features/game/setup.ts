@@ -24,12 +24,12 @@ export const FIRST_SETUP: Setup = {
   turnBoard: true,
 };
 
-export function optionsFrom(setup: Setup, coin: () => number): GameOptions {
+export function optionsFrom(setup: Setup, coin: () => number, ownName = ''): GameOptions {
   const { minutes } = setup;
   if (setup.against === 'person') {
     return {
       minutes,
-      names: { w: setup.names.w.trim() || 'White', b: setup.names.b.trim() || 'Black' },
+      names: { w: setup.names.w.trim() || ownName || 'White', b: setup.names.b.trim() || 'Black' },
       turnBoard: setup.turnBoard,
       bot: null,
     };
