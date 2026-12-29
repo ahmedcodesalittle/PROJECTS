@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Portrait } from '@/features/bots/Portrait';
 import { ROSTER, STRENGTHS } from '@/features/bots/roster';
+import { countDue } from '@/features/puzzles/savedPuzzles';
 import { Button } from '@/ui/Button';
 import { Choices } from '@/ui/Choices';
 import type { Minutes } from './clock';
@@ -33,11 +34,13 @@ type SetupPanelProps = {
 
 export function SetupPanel({ setup, onChange, onStart }: SetupPanelProps) {
   const [unfinished, setUnfinished] = useState<Game | null>(null);
+  const [due, setDue] = useState(0);
   const change = (changes: Partial<Setup>) => onChange({ ...setup, ...changes });
   const alone = setup.against === 'character';
 
   useEffect(() => {
     latestUnfinished().then(setUnfinished, () => {});
+    countDue(Date.now()).then(setDue, () => {});
   }, []);
 
   return (
@@ -51,6 +54,11 @@ export function SetupPanel({ setup, onChange, onStart }: SetupPanelProps) {
       <h1 className="text-title font-bold">Play</h1>
 
       {unfinished && <ContinueLink game={unfinished} />}
+      {due > 0 && (
+        <Link href="/puzzles" className="text-link self-start">
+          {due === 1 ? 'One position to retry' : `${due} positions to retry`}
+        </Link>
+      )}
 
       <Choices
         legend="Opponent"

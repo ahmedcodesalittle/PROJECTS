@@ -1,5 +1,6 @@
 import { Chess, type Square } from 'chess.js';
 import { describe, expect, it } from 'vitest';
+import { finaleFor } from './finale';
 import { type Game, type Position, type Turn, agreeDraw, checkFlag, newGame, play, positionOf, resign } from './game';
 import { couldEverMate, resultOnTime } from './result';
 import { sayMove } from './wording';
@@ -151,5 +152,26 @@ describe('spoken moves', () => {
     expect(last('g1f3')).toBe('White knight to f3.');
     expect(last('e2e4 d7d5 e4d5')).toBe('White pawn takes pawn on d5.');
     expect(last('e2e4 f7f5 d1h5')).toBe('White queen to h5. Check.');
+  });
+});
+
+describe('the finale', () => {
+  const bot = { id: 'viktor', strength: 'normal', side: 'b' } as const;
+  const won = (winner: 'w' | 'b' | null) => ({ winner, ending: 'checkmate' }) as const;
+
+  it('celebrates either winner when two people play', () => {
+    for (const winner of ['w', 'b'] as const) {
+      expect(finaleFor({ result: won(winner), bot: null })).toEqual({ sound: 'win', confetti: true });
+    }
+  });
+
+  it('celebrates the player beating a bot, and commiserates otherwise', () => {
+    expect(finaleFor({ result: won('w'), bot })).toEqual({ sound: 'win', confetti: true });
+    expect(finaleFor({ result: won('b'), bot })).toEqual({ sound: 'lose', confetti: false });
+  });
+
+  it('is quiet for draws and unfinished games', () => {
+    expect(finaleFor({ result: won(null), bot })).toEqual({ sound: null, confetti: false });
+    expect(finaleFor({ result: null, bot: null })).toEqual({ sound: null, confetti: false });
   });
 });

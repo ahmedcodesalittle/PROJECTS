@@ -1,20 +1,5 @@
-import { type DBSchema, type IDBPDatabase, openDB } from 'idb';
+import { database } from '@/lib/database';
 import type { Game } from './game';
-
-interface SidelineDB extends DBSchema {
-  games: { key: string; value: Game; indexes: { startedAt: number } };
-}
-
-let connection: Promise<IDBPDatabase<SidelineDB>> | null = null;
-
-function database() {
-  connection ??= openDB<SidelineDB>('sideline', 1, {
-    upgrade(db) {
-      db.createObjectStore('games', { keyPath: 'id' }).createIndex('startedAt', 'startedAt');
-    },
-  });
-  return connection;
-}
 
 export async function saveGame(game: Game): Promise<void> {
   await (await database()).put('games', game);
@@ -26,6 +11,15 @@ const BEFORE_BOTS = { bot: null, said: [], drawOffered: false };
 export async function loadGame(id: string): Promise<Game | undefined> {
   const saved = await (await database()).get('games', id);
   return saved && { ...BEFORE_BOTS, ...saved };
+}
+
+/** Newest first. Games that never got a move are left out. */
+export async function allGames(): Promise<Game[]> {
+  const games = await (await database()).getAllFromIndex('games', 'startedAt');
+  return games
+    .filter(({ moves }) => moves.length > 0)
+    .map((game) => ({ ...BEFORE_BOTS, ...game }))
+    .reverse();
 }
 
 export async function latestUnfinished(): Promise<Game | null> {

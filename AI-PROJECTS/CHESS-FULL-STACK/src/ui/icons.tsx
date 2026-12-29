@@ -39,6 +39,30 @@ export const TurnIcon = () => (
   </Icon>
 );
 
+export const BackIcon = () => (
+  <Icon>
+    <path d="M12.5 4.5L7 10l5.5 5.5" />
+  </Icon>
+);
+
+export const ForwardIcon = () => (
+  <Icon>
+    <path d="M7.5 4.5L13 10l-5.5 5.5" />
+  </Icon>
+);
+
+export const FirstIcon = () => (
+  <Icon>
+    <path d="M14.5 4.5L9 10l5.5 5.5M5.5 4.5v11" />
+  </Icon>
+);
+
+export const LastIcon = () => (
+  <Icon>
+    <path d="M5.5 4.5L11 10l-5.5 5.5M14.5 4.5v11" />
+  </Icon>
+);
+
 /** One line of play, and the branch that leaves it. */
 export const SidelineMark = () => (
   <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">

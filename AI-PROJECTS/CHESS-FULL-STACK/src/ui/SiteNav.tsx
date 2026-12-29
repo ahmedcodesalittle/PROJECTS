@@ -1,0 +1,22 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+
+const PAGES = [
+  { href: '/games', label: 'Games' },
+  { href: '/puzzles', label: 'Puzzles' },
+];
+
+export function SiteNav() {
+  const here = usePathname();
+  return (
+    <nav className="site-nav" aria-label="Main">
+      {PAGES.map(({ href, label }) => (
+        <Link key={href} href={href} aria-current={here === href ? 'page' : undefined}>
+          {label}
+        </Link>
+      ))}
+    </nav>
+  );
+}

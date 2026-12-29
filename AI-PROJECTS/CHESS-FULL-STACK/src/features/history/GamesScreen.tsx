@@ -1,0 +1,108 @@
+'use client';
+
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { Portrait } from '@/features/bots/Portrait';
+import { ROSTER, STRENGTHS } from '@/features/bots/roster';
+import type { Game } from '@/features/game/game';
+import { allGames } from '@/features/game/savedGames';
+import { Choices } from '@/ui/Choices';
+import { Notice } from '@/ui/Notice';
+import { type Outcome, opponentOf, outcomeOf, resultLine } from './summary';
+
+const RESULTS: { label: string; value: Outcome | 'all' }[] = [
+  { label: 'All', value: 'all' },
+  { label: 'Won', value: 'won' },
+  { label: 'Lost', value: 'lost' },
+  { label: 'Drawn', value: 'drawn' },
+];
+
+export function GamesScreen() {
+  const [games, setGames] = useState<Game[] | null>(null);
+  const [against, setAgainst] = useState('everyone');
+  const [outcome, setOutcome] = useState<Outcome | 'all'>('all');
+
+  useEffect(() => {
+    allGames().then(setGames, () => setGames([]));
+  }, []);
+
+  if (!games) return <main />;
+  if (games.length === 0) {
+    return (
+      <Notice title="No games yet" link={{ href: '/', label: 'Play the first one' }}>
+        Every game you play in this browser is kept here, with its story.
+      </Notice>
+    );
+  }
+
+  const shown = games.filter(
+    (game) =>
+      (against === 'everyone' || (game.bot?.id ?? 'person') === against) &&
+      (outcome === 'all' || outcomeOf(game) === outcome),
+  );
+
+  return (
+    <main className="games">
+      <h1 className="text-title font-bold">Games</h1>
+      <div className="games-filters">
+        <label className="flex flex-col gap-1">
+          <span className="font-medium">Opponent</span>
+          <select className="field" value={against} onChange={(event) => setAgainst(event.target.value)}>
+            <option value="everyone">Everyone</option>
+            {ROSTER.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+            <option value="person">Two players here</option>
+          </select>
+        </label>
+        <Choices legend="Result" options={RESULTS} value={outcome} onChange={setOutcome} />
+      </div>
+
+      {shown.length === 0 ? (
+        <p className="py-5 text-muted">No games match. Try a different opponent or result.</p>
+      ) : (
+        <ul className="games-list">
+          {shown.map((game) => (
+            <li key={game.id}>
+              <Row game={game} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </main>
+  );
+}
+
+function Row({ game }: { game: Game }) {
+  const { id, bot, moves, startedAt, result } = game;
+  const count = Math.ceil(moves.length / 2);
+  return (
+    <Link href={result ? `/review/${id}` : `/play/${id}`} className="games-row">
+      <span className="games-face">
+        {bot ? (
+          <Portrait bot={bot.id} size={44} />
+        ) : (
+          ['white', 'black'].map((colour) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={colour} src={`/pieces/wood/${colour}-pawn.webp`} alt="" />
+          ))
+        )}
+      </span>
+      <span className="min-w-0">
+        <span className="block truncate font-medium">{opponentOf(game)}</span>
+        <span className="block text-small text-muted">
+          {bot ? STRENGTHS.find(({ id: strength }) => strength === bot.strength)?.label : 'Two players'}
+        </span>
+      </span>
+      <span className="games-result">{resultLine(game)}</span>
+      <span className="games-length">
+        {count} {count === 1 ? 'move' : 'moves'}
+      </span>
+      <time className="games-date" dateTime={new Date(startedAt).toISOString()}>
+        {new Date(startedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+      </time>
+    </Link>
+  );
+}

@@ -20,7 +20,9 @@ type BoardProps = {
   facing: Color;
   playable: boolean;
   hurried?: boolean;
-  onTurn: (turn: Turn) => void;
+  /** Told apart by screen readers when there are two on the page. */
+  label?: string;
+  onTurn?: (turn: Turn) => void;
   /** Called once the losing king has come to rest. */
   onCheckmateShown?: () => void;
 };
@@ -41,9 +43,9 @@ function targetsFrom({ chess }: Position, from: Square): Map<Square, Target> {
 
 type Drag = { from: Square; x: number; y: number; moving: boolean; wasSelected: boolean };
 
-export function Board({ position, facing, playable, hurried = false, onTurn, onCheckmateShown }: BoardProps) {
+export function Board({ position, facing, playable, hurried = false, label = 'Chessboard', onTurn, onCheckmateShown }: BoardProps) {
   const { chess, moves, pieces, justTaken } = position;
-  const [selected, setSelected] = useState<Square | null>(null);
+  const [picked, setSelected] = useState<Square | null>(null);
   const [cursor, setCursor] = useState<Square>('e2');
   const [promoting, setPromoting] = useState<{ from: Square; to: Square } | null>(null);
 
@@ -59,7 +61,9 @@ export function Board({ position, facing, playable, hurried = false, onTurn, onC
   const mated = chess.isCheckmate();
   const matedBy = mated && checked ? chess.attackers(checked, side === 'w' ? 'b' : 'w') : [];
   const movable = (square: Square) => playable && chess.get(square)?.color === side;
-  const targets = selected && playable ? targetsFrom(position, selected) : new Map<Square, Target>();
+  // The position can change underneath a choice, for example when stepping through a review.
+  const selected = picked && movable(picked) ? picked : null;
+  const targets = selected ? targetsFrom(position, selected) : new Map<Square, Target>();
 
   const checkmateShown = useRef(onCheckmateShown);
   useEffect(() => {
@@ -73,6 +77,7 @@ export function Board({ position, facing, playable, hurried = false, onTurn, onC
     if (!element) return;
 
     scene.finish();
+    scene.release();
     const move = moves.at(-1);
     let landing = 0;
     if (isNewMove && move) {
@@ -99,7 +104,7 @@ export function Board({ position, facing, playable, hurried = false, onTurn, onC
       return;
     }
     droppedByHand.current = byHand;
-    onTurn({ from, to });
+    onTurn?.({ from, to });
   }
 
   function pick(square: Square) {
@@ -194,7 +199,7 @@ export function Board({ position, facing, playable, hurried = false, onTurn, onC
           onPointerCancel={endDrag}
         >
           <div className="board-surface" />
-          <div role="grid" aria-label="Chessboard" className="cells" onKeyDown={handleKey}>
+          <div role="grid" aria-label={label} className="cells" onKeyDown={handleKey}>
             {Array.from({ length: 8 }, (_, row) => (
               <div role="row" key={row} className="contents">
                 {SQUARES.slice(row * 8, row * 8 + 8).map((square) => (
@@ -242,7 +247,7 @@ export function Board({ position, facing, playable, hurried = false, onTurn, onC
           onCancel={() => setPromoting(null)}
           onChoose={(promotion: PieceSymbol) => {
             setPromoting(null);
-            onTurn({ ...promoting, promotion });
+            onTurn?.({ ...promoting, promotion });
           }}
         />
       )}

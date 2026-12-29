@@ -3,6 +3,7 @@ import localFont from 'next/font/local';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { CHOOSE_FIRST_SCENE } from '@/features/board/arrival';
+import { SiteNav } from '@/ui/SiteNav';
 import { SidelineMark } from '@/ui/icons';
 import './globals.css';
 
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <SidelineMark />
               Sideline
             </Link>
+            <SiteNav />
           </header>
           {children}
         </div>

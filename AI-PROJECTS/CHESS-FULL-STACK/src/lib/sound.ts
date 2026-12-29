@@ -1,12 +1,14 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-export type SoundName = 'move' | 'check' | 'checkmate';
+export type SoundName = 'move' | 'check' | 'checkmate' | 'win' | 'lose';
 
 const FILES: Record<SoundName, string> = {
   move: '/sounds/wood-move.mp3',
   check: '/sounds/wood-check.mp3',
   checkmate: '/sounds/wood-checkmate.mp3',
+  win: '/sounds/win.mp3',
+  lose: '/sounds/lose.mp3',
 };
 
 type SoundSettings = { muted: boolean; volume: number; toggleMute: () => void };
@@ -23,6 +25,9 @@ export const useSoundSettings = create<SoundSettings>()(
 );
 
 let context: AudioContext | null = null;
+/** Knocks sound better slightly varied. A tune does not. */
+const TUNES: SoundName[] = ['win', 'lose'];
+
 const buffers = new Map<SoundName, AudioBuffer>();
 
 /** Browsers only allow sound after a tap or key press, so nothing is fetched until the first one. */
@@ -60,7 +65,7 @@ export function playSound(name: SoundName, { delay = 0, rate = 1, gain = 1 } = {
 
   const source = context.createBufferSource();
   source.buffer = buffer;
-  source.playbackRate.value = rate * (0.97 + Math.random() * 0.06);
+  source.playbackRate.value = TUNES.includes(name) ? rate : rate * (0.97 + Math.random() * 0.06);
   const level = context.createGain();
   level.gain.value = volume * gain;
   source.connect(level).connect(context.destination);

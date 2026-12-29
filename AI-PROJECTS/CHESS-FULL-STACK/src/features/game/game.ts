@@ -73,9 +73,11 @@ function advance(position: Position, turn: Turn): Position | null {
   };
 }
 
-export function positionOf(game: Game): Position {
-  return game.moves.reduce((position, turn) => advance(position, turn) ?? position, openingPosition());
+export function positionAfter(turns: Turn[]): Position {
+  return turns.reduce((position, turn) => advance(position, turn) ?? position, openingPosition());
 }
+
+export const positionOf = (game: Game): Position => positionAfter(game.moves);
 
 export function play(game: Game, position: Position, turn: Turn, now: number): { game: Game; position: Position } | null {
   if (game.result) return null;

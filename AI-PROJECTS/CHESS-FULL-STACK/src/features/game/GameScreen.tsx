@@ -7,12 +7,15 @@ import { useEffect, useState } from 'react';
 import { Board } from '@/features/board/Board';
 import { arrive } from '@/features/board/arrival';
 import { useBotOpponent } from '@/features/bots/useBotOpponent';
-import { unlockSoundOnFirstTouch, useSoundSettings } from '@/lib/sound';
+import { playSound, unlockSoundOnFirstTouch, useSoundSettings } from '@/lib/sound';
 import { Button } from '@/ui/Button';
+import { Notice } from '@/ui/Notice';
 import { GameControls } from './GameControls';
 import { MoveList } from './MoveList';
 import { PlayerRow } from './PlayerRow';
 import { LOW_TIME, timeLeft } from './clock';
+import { throwConfetti } from './confetti';
+import { finaleFor } from './finale';
 import type { Game, Position } from './game';
 import { useGame } from './gameStore';
 import { opponent } from './result';
@@ -35,13 +38,9 @@ export function GameScreen({ id }: { id: string }) {
 
   if (missing) {
     return (
-      <main className="mx-auto flex max-w-120 flex-col items-start gap-5 px-5 py-13">
-        <h1 className="text-title font-bold">That game isn&apos;t on this device</h1>
-        <p className="text-muted">Games are saved in the browser they were played in. It may have been cleared since.</p>
-        <Link href="/" className="button button-filled">
-          Set up a new game
-        </Link>
-      </main>
+      <Notice title="That game isn't on this device" link={{ href: '/', label: 'Set up a new game' }}>
+        Games are saved in the browser they were played in. It may have been cleared since.
+      </Notice>
     );
   }
 
@@ -62,6 +61,7 @@ function Table({ game, position }: { game: Game; position: Position }) {
   const [facing, setFacing] = useState<Color>(bot ? player : game.turnBoard && !game.result ? side : 'w');
   const [askedForDraw, setAskedForDraw] = useState<number | null>(null);
   const [kingHasFallen, setKingHasFallen] = useState(false);
+  const [alreadyOver] = useState(Boolean(game.result));
 
   const { result, clock, names } = game;
   const showResult = result && (result.ending !== 'checkmate' || kingHasFallen);
@@ -71,6 +71,21 @@ function Table({ game, position }: { game: Game; position: Position }) {
   useEffect(() => {
     arrive();
   }, []);
+
+  useEffect(() => {
+    // Coming back to a finished game is not a reason to celebrate again.
+    if (alreadyOver || !showResult) return;
+    const { sound, confetti } = finaleFor({ result, bot });
+    const board = document.querySelector('.board-frame');
+    const hush = sound ? playSound(sound) : null;
+    const sweep = confetti && board ? throwConfetti(board) : null;
+    return () => {
+      hush?.();
+      sweep?.();
+    };
+    // The result is settled by the time this runs, and saving the game must not set it off twice.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [alreadyOver, Boolean(showResult)]);
 
   useEffect(() => {
     if (!game.turnBoard || result) return;
@@ -140,9 +155,12 @@ function Table({ game, position }: { game: Game; position: Position }) {
               {sayResult(result, names).detail} {countMoves(position.moves.length)}
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
-              <Button look="filled" onClick={playAgain}>
-                Play again, swap sides
-              </Button>
+              {position.moves.length > 0 && (
+                <Link href={`/review/${game.id}`} className="button button-filled">
+                  See where it turned
+                </Link>
+              )}
+              <Button onClick={playAgain}>Play again, swap sides</Button>
               <Link href="/" className="button button-outlined">
                 New game
               </Link>

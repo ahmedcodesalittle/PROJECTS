@@ -30,6 +30,9 @@ export function sayMove(move: Move, position: { check: boolean; result: Result |
   return position.check ? `${sentence}. Check.` : `${sentence}.`;
 }
 
+/** Against a bot the player reads "Your chances". Two people get the name of whoever plays White. */
+export const chancesOf = (name: string) => (name === 'You' ? 'Your chances' : `${name}'s chances`);
+
 const DRAWN: Partial<Record<Ending, string>> = {
   stalemate: 'Stalemate. No legal moves, and no check.',
   repetition: 'The same position came up three times.',

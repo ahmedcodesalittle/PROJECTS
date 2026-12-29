@@ -1,19 +1,24 @@
 # Sideline
 
-Chess on a wooden board you can almost pick up. In chess, a sideline is a less-played variation, and that is where this app is heading: play a game, find where it turned, then try the move you missed.
+Chess on a wooden board you can almost pick up. In chess, a sideline is a less-played variation, and that is what this app is for: play a game, find where it turned, then try the move you missed.
 
 ![A game in progress](docs/board.png)
+
+![The story of a game, with a what-if branching off it](docs/review.png)
 
 ## What works today
 
 - Five characters to play against, each with a style, a weakness and plenty to say
+- The story of every finished game: up to three moments that decided it, explained in plain words
+- What-ifs: go back to any move, play something else, and compare it with the real game
+- Your own mistakes come back as puzzles after 1, 3, 7 and 21 days
 - Two players on one device, with a board that turns to face whoever is moving
 - 5, 10 or 30 minutes each, or no clock
 - Drag, tap or keyboard, with moves read out to screen readers
 - Every rule: promotion, castling, en passant, stalemate, repetition, fifty moves, dead positions, and draws on time
-- Games are saved in the browser and can be picked up later
+- Games are saved in the browser, listed, and can be picked up later or copied as PGN
 
-Game review, more boards, accounts and online play come next.
+More boards, a 3D view, accounts and online play come next.
 
 ## Running it
 
@@ -28,7 +33,7 @@ Then open http://localhost:3000.
 
 | Command | Does |
 |---|---|
-| `npm test` | Rules, clocks, bots and 120 full bot games |
+| `npm test` | Rules, clocks, reviews, puzzles and 120 full bot games |
 | `npm run build` then `npm run test:browser` | Whole games in Chrome |
 | `npm run typecheck`, `npm run lint` | Static checks |
 
@@ -43,6 +48,12 @@ Every bot asks [Stockfish](https://github.com/nmrugg/stockfish.js) for several g
 The weaknesses change the tolerance. Dev's grows as his clock runs down. Professor Adeyemi plays from a book of 23 openings and wobbles when it runs out. Strength sets how far the engine looks, how much it may give away and how much taste counts.
 
 Searches are limited by positions rather than seconds, so a slow phone gets the same opponent as a fast laptop. The engine runs in a worker and is only downloaded when a bot game starts.
+
+## How it explains a game
+
+The engine reads every position, and each score becomes a chance of winning. A move that costs 10 points or more is a turning point, and the three costliest are kept.
+
+Each explanation has to be proved on the board before it is used: a piece really is undefended, a fork really hits two things, a mate really is mate. If nothing can be proved, the story only says which move was better. Every reason has one test position that must trigger it and a near twin that must not.
 
 ## How it is put together
 
