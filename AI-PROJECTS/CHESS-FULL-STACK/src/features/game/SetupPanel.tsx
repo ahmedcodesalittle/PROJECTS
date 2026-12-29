@@ -1,115 +1,157 @@
 'use client';
 
+import type { Color } from 'chess.js';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { Portrait } from '@/features/bots/Portrait';
+import { ROSTER, STRENGTHS } from '@/features/bots/roster';
 import { Button } from '@/ui/Button';
+import { Choices } from '@/ui/Choices';
 import type { Minutes } from './clock';
-import type { Game, GameOptions } from './game';
+import type { Game } from './game';
 import { latestUnfinished } from './savedGames';
+import type { Setup } from './setup';
 
-const CLOCKS: { label: string; minutes: Minutes | null }[] = [
-  { label: '5', minutes: 5 },
-  { label: '10', minutes: 10 },
-  { label: '30', minutes: 30 },
-  { label: 'No clock', minutes: null },
+const CLOCKS: { label: string; value: Minutes | null }[] = [
+  { label: '5', value: 5 },
+  { label: '10', value: 10 },
+  { label: '30', value: 30 },
+  { label: 'No clock', value: null },
+];
+
+const SIDES: { label: string; value: Setup['side'] }[] = [
+  { label: 'White', value: 'w' },
+  { label: 'Black', value: 'b' },
+  { label: 'Either', value: 'either' },
 ];
 
 type SetupPanelProps = {
-  options: GameOptions;
-  onChange: (options: GameOptions) => void;
+  setup: Setup;
+  onChange: (setup: Setup) => void;
   onStart: () => void;
 };
 
-export function SetupPanel({ options, onChange, onStart }: SetupPanelProps) {
+export function SetupPanel({ setup, onChange, onStart }: SetupPanelProps) {
   const [unfinished, setUnfinished] = useState<Game | null>(null);
+  const change = (changes: Partial<Setup>) => onChange({ ...setup, ...changes });
+  const alone = setup.against === 'character';
 
   useEffect(() => {
     latestUnfinished().then(setUnfinished, () => {});
   }, []);
 
-  const rename = (side: 'w' | 'b', name: string) => onChange({ ...options, names: { ...options.names, [side]: name } });
-
   return (
     <form
-      className="flex flex-col gap-8"
+      className="flex flex-col gap-5"
       onSubmit={(event) => {
         event.preventDefault();
         onStart();
       }}
     >
-      {unfinished && (
-        <Link href={`/play/${unfinished.id}`} className="continue">
-          <span className="font-medium">
-            Continue {unfinished.names.w} against {unfinished.names.b}
-          </span>
-          <span className="text-muted">Move {Math.floor(unfinished.moves.length / 2) + 1}</span>
-        </Link>
+      <h1 className="text-title font-bold">Play</h1>
+
+      {unfinished && <ContinueLink game={unfinished} />}
+
+      <Choices
+        legend="Opponent"
+        hideLegend
+        options={[
+          { label: 'A character', value: 'character' },
+          { label: 'Someone here', value: 'person' },
+        ]}
+        value={setup.against}
+        onChange={(against) => change({ against })}
+      />
+
+      {alone ? (
+        <>
+          <fieldset className="roster">
+            <legend className="sr-only">Character</legend>
+            {ROSTER.map(({ id, name, tagline }) => (
+              <label key={id}>
+                <input
+                  type="radio"
+                  name="character"
+                  className="sr-only"
+                  checked={setup.bot === id}
+                  onChange={() => change({ bot: id })}
+                />
+                <Portrait bot={id} size={44} />
+                <span className="min-w-0">
+                  <span className="block font-medium">{name}</span>
+                  <span className="block text-small">{tagline}</span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+          <Choices
+            legend="Strength"
+            options={STRENGTHS.map(({ id, label }) => ({ label, value: id }))}
+            value={setup.strength}
+            onChange={(strength) => change({ strength })}
+          />
+        </>
+      ) : (
+        <PlayerNames names={setup.names} onChange={(names) => change({ names })} />
       )}
 
-      <div>
-        <h1 className="text-title font-bold">Two players, one board</h1>
-        <p className="mt-2 text-muted">Pass the device across the table, or let the board turn for you.</p>
-      </div>
+      <Choices legend="Minutes each" options={CLOCKS} value={setup.minutes} onChange={(minutes) => change({ minutes })} />
 
-      <div className="grid grid-cols-2 gap-3">
-        <label className="flex flex-col gap-1">
-          <span className="font-medium">White</span>
+      {alone ? (
+        <Choices legend="Your side" options={SIDES} value={setup.side} onChange={(side) => change({ side })} />
+      ) : (
+        <label className="flex min-h-11 cursor-pointer items-center gap-3">
           <input
-            className="field"
-            value={options.names.w}
-            maxLength={20}
-            placeholder="White"
-            autoComplete="off"
-            onChange={(event) => rename('w', event.target.value)}
+            type="checkbox"
+            className="tick"
+            checked={setup.turnBoard}
+            onChange={(event) => change({ turnBoard: event.target.checked })}
           />
+          Turn the board after each move
         </label>
-        <label className="flex flex-col gap-1">
-          <span className="font-medium">Black</span>
-          <input
-            className="field"
-            value={options.names.b}
-            maxLength={20}
-            placeholder="Black"
-            autoComplete="off"
-            onChange={(event) => rename('b', event.target.value)}
-          />
-        </label>
-      </div>
+      )}
 
-      <fieldset>
-        <legend className="mb-1 font-medium">Minutes each</legend>
-        <div className="choices">
-          {CLOCKS.map(({ label, minutes }) => (
-            <label key={label}>
-              <input
-                type="radio"
-                name="clock"
-                className="sr-only"
-                checked={options.minutes === minutes}
-                onChange={() => onChange({ ...options, minutes })}
-              />
-              <span>{label}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-
-      <label className="flex min-h-11 cursor-pointer items-center gap-3">
-        <input
-          type="checkbox"
-          className="tick"
-          checked={options.turnBoard}
-          onChange={(event) => onChange({ ...options, turnBoard: event.target.checked })}
-        />
-        Turn the board after each move
-      </label>
-
-      <div className="flex flex-col gap-3">
-        <Button look="filled" type="submit" className="w-full">
-          Start game
-        </Button>
-        <p className="text-small text-muted">Or just play White&apos;s first move on the board.</p>
-      </div>
+      <Button look="filled" type="submit" className="w-full">
+        Start game
+      </Button>
     </form>
+  );
+}
+
+function ContinueLink({ game }: { game: Game }) {
+  const { bot, names, moves } = game;
+  return (
+    <Link href={`/play/${game.id}`} className="continue">
+      <span className="font-medium">
+        {bot ? `Continue against ${names[bot.side]}` : `Continue ${names.w} against ${names.b}`}
+      </span>
+      <span className="text-muted">Move {Math.floor(moves.length / 2) + 1}</span>
+    </Link>
+  );
+}
+
+type PlayerNamesProps = { names: Setup['names']; onChange: (names: Setup['names']) => void };
+
+function PlayerNames({ names, onChange }: PlayerNamesProps) {
+  const sides: [Color, string][] = [
+    ['w', 'White'],
+    ['b', 'Black'],
+  ];
+  return (
+    <div className="grid grid-cols-2 gap-3">
+      {sides.map(([side, label]) => (
+        <label key={side} className="flex flex-col gap-1">
+          <span className="font-medium">{label}</span>
+          <input
+            className="field"
+            value={names[side]}
+            maxLength={20}
+            placeholder={label}
+            autoComplete="off"
+            onChange={(event) => onChange({ ...names, [side]: event.target.value })}
+          />
+        </label>
+      ))}
+    </div>
   );
 }

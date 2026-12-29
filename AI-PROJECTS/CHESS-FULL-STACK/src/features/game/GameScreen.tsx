@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Board } from '@/features/board/Board';
 import { arrive } from '@/features/board/arrival';
+import { useBotOpponent } from '@/features/bots/useBotOpponent';
 import { unlockSoundOnFirstTouch, useSoundSettings } from '@/lib/sound';
 import { Button } from '@/ui/Button';
 import { GameControls } from './GameControls';
@@ -17,6 +18,9 @@ import { useGame } from './gameStore';
 import { opponent } from './result';
 import { markSeen } from './savedGames';
 import { sayMove, sayResult } from './wording';
+
+/** Plies before a refused draw can be offered again. */
+const DRAW_COOLDOWN = 10;
 
 /** The piece should land before the table turns. */
 const TURN_AFTER = 460;
@@ -50,8 +54,13 @@ function Table({ game, position }: { game: Game; position: Position }) {
   const saveFailed = useGame((state) => state.saveFailed);
   const now = useClockTick(game);
 
+  const { answerDrawOffer } = useBotOpponent(game, position);
+
+  const { bot } = game;
   const side = position.chess.turn();
-  const [facing, setFacing] = useState<Color>(game.turnBoard && !game.result ? side : 'w');
+  const player = bot ? opponent(bot.side) : side;
+  const [facing, setFacing] = useState<Color>(bot ? player : game.turnBoard && !game.result ? side : 'w');
+  const [askedForDraw, setAskedForDraw] = useState<number | null>(null);
   const [kingHasFallen, setKingHasFallen] = useState(false);
 
   const { result, clock, names } = game;
@@ -80,10 +89,11 @@ function Table({ game, position }: { game: Game; position: Position }) {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const player = (color: Color) => (
+  const row = (color: Color) => (
     <PlayerRow
       side={color}
       name={names[color]}
+      bot={bot?.side === color ? bot.id : undefined}
       pieces={position.pieces}
       taken={position.taken}
       toMove={!result && side === color}
@@ -97,24 +107,30 @@ function Table({ game, position }: { game: Game; position: Position }) {
       names: { w: names.b, b: names.w },
       minutes: game.minutes,
       turnBoard: game.turnBoard,
+      bot: bot && { ...bot, side: opponent(bot.side) },
     });
     router.push(`/play/${id}`);
   }
 
   return (
-    <main className="table-layout" data-playing="">
-      <div className="table-far">{player(opponent(facing))}</div>
+    <main className="table-layout" data-playing="" data-talking={bot ? '' : undefined}>
+      <div className="table-far">{row(opponent(facing))}</div>
+      {bot && (
+        <p className="speech font-story" key={game.said.at(-1)?.text}>
+          {game.said.at(-1)?.text}
+        </p>
+      )}
       <div className="table-board">
         <Board
           position={position}
           facing={facing}
-          playable={!result}
+          playable={!result && side === player}
           hurried={hurried}
           onTurn={store.move}
           onCheckmateShown={() => setKingHasFallen(true)}
         />
       </div>
-      <div className="table-near">{player(facing)}</div>
+      <div className="table-near">{row(facing)}</div>
 
       <div className="table-moves">
         {showResult && (
@@ -139,11 +155,19 @@ function Table({ game, position }: { game: Game; position: Position }) {
       <div className="table-controls">
         <GameControls
           names={names}
-          side={side}
+          side={player}
+          botName={bot ? names[bot.side] : undefined}
+          drawOffered={game.drawOffered}
+          drawRefused={askedForDraw !== null && position.moves.length - askedForDraw < DRAW_COOLDOWN}
           over={Boolean(result)}
           onFlip={() => setFacing(opponent)}
           onResign={store.resign}
-          onDraw={store.agreeDraw}
+          onOfferToBot={() => {
+            setAskedForDraw(position.moves.length);
+            answerDrawOffer();
+          }}
+          onAgreeDraw={store.agreeDraw}
+          onDeclineDraw={store.declineDraw}
         />
         {saveFailed && (
           <p role="alert" className="mt-2 text-small">
@@ -156,6 +180,11 @@ function Table({ game, position }: { game: Game; position: Position }) {
         {lastMove && sayMove(lastMove, { check: position.chess.isCheck(), result })}
         {result && ` ${sayResult(result, names).headline}. ${sayResult(result, names).detail}`}
       </p>
+      {bot && (
+        <p className="sr-only" aria-live="polite">
+          {game.said.length > 0 && `${names[bot.side]} says: ${game.said.at(-1)?.text}`}
+        </p>
+      )}
     </main>
   );
 }

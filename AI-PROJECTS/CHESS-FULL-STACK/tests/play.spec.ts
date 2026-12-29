@@ -32,6 +32,7 @@ async function playMoves(page: Page, moves: string[]) {
 
 async function start(page: Page, { clock = '10', turning = false } = {}) {
   await page.goto('/');
+  await page.locator('label', { hasText: 'Someone here' }).click();
   await page.getByRole('textbox', { name: 'White' }).fill('Asha');
   await page.getByRole('textbox', { name: 'Black' }).fill('Ben');
   await page.locator('.choices label', { hasText: new RegExp(`^${clock}$`) }).click();

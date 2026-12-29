@@ -6,8 +6,9 @@ import { Board } from '@/features/board/Board';
 import { arrive } from '@/features/board/arrival';
 import { unlockSoundOnFirstTouch } from '@/lib/sound';
 import { SetupPanel } from './SetupPanel';
-import { type GameOptions, type Turn, openingPosition } from './game';
+import { type Turn, openingPosition } from './game';
 import { useGame } from './gameStore';
+import { FIRST_SETUP, optionsFrom } from './setup';
 
 /** Long enough to watch the first move land before the page changes around it. */
 const FIRST_MOVE = 420;
@@ -16,8 +17,10 @@ export function HomeScreen() {
   const router = useRouter();
   const { begin, move } = useGame.getState();
   const [position, setPosition] = useState(openingPosition);
-  const [options, setOptions] = useState<GameOptions>({ names: { w: '', b: '' }, minutes: 10, turnBoard: true });
+  const [setup, setSetup] = useState(FIRST_SETUP);
   const [leaving, setLeaving] = useState(false);
+
+  const facing = setup.against === 'character' && setup.side === 'b' ? 'b' : 'w';
 
   useEffect(() => {
     arrive();
@@ -27,8 +30,8 @@ export function HomeScreen() {
   function start(firstTurn?: Turn) {
     if (leaving) return;
     setLeaving(true);
-    const names = { w: options.names.w.trim() || 'White', b: options.names.b.trim() || 'Black' };
-    const id = begin({ ...options, names });
+    // Moving a white piece settles the question of who plays White.
+    const id = begin(optionsFrom(firstTurn ? { ...setup, side: 'w' } : setup, Math.random));
     if (firstTurn && move(firstTurn)) {
       const { position: moved } = useGame.getState();
       if (moved) setPosition(moved);
@@ -41,10 +44,10 @@ export function HomeScreen() {
   return (
     <main className="table-layout">
       <div className="table-board">
-        <Board position={position} facing="w" playable={!leaving} onTurn={start} />
+        <Board position={position} facing={facing} playable={!leaving && facing === 'w'} onTurn={start} />
       </div>
       <div className="table-side">
-        <SetupPanel options={options} onChange={setOptions} onStart={() => start()} />
+        <SetupPanel setup={setup} onChange={setSetup} onStart={() => start()} />
       </div>
     </main>
   );

@@ -1,9 +1,14 @@
 import { Chess, type Color, type Move, type PieceSymbol, type Square } from 'chess.js';
+import type { BotId, Strength } from '@/features/bots/roster';
 import { type Clock, type Minutes, flagFall, newClock, pressClock, stopClock } from './clock';
 import { type TrackedPiece, afterMove, startingPieces } from './pieces';
 import { type Result, opponent, resultOnBoard, resultOnTime } from './result';
 
 export type Turn = { from: Square; to: Square; promotion?: PieceSymbol };
+
+export type BotOpponent = { id: BotId; strength: Strength; side: Color };
+
+export type Spoken = { ply: number; text: string };
 
 /** Everything that is saved. The position is always rebuilt from the moves. */
 export type Game = {
@@ -12,6 +17,11 @@ export type Game = {
   names: Record<Color, string>;
   minutes: Minutes | null;
   turnBoard: boolean;
+  bot: BotOpponent | null;
+  /** What the bot has said so far, so it never repeats itself. */
+  said: Spoken[];
+  /** The bot is waiting for an answer to its draw offer. */
+  drawOffered: boolean;
   moves: Turn[];
   clock: Clock | null;
   result: Result | null;
@@ -27,13 +37,15 @@ export type Position = {
   justTaken: TrackedPiece | null;
 };
 
-export type GameOptions = Pick<Game, 'names' | 'minutes' | 'turnBoard'>;
+export type GameOptions = Pick<Game, 'names' | 'minutes' | 'turnBoard' | 'bot'>;
 
 export function newGame(options: GameOptions, id: string, now: number): Game {
   return {
     ...options,
     id,
     startedAt: now,
+    said: [],
+    drawOffered: false,
     moves: [],
     clock: options.minutes ? newClock(options.minutes) : null,
     result: null,
@@ -80,6 +92,8 @@ export function play(game: Game, position: Position, turn: Turn, now: number): {
     game: {
       ...game,
       moves: [...game.moves, turn],
+      // Playing on is an answer to a draw offer.
+      drawOffered: false,
       clock: pressed && result ? stopClock(pressed, now) : pressed,
       result,
     },
@@ -87,7 +101,7 @@ export function play(game: Game, position: Position, turn: Turn, now: number): {
 }
 
 function finish(game: Game, result: Result, now: number): Game {
-  return { ...game, result, clock: game.clock && stopClock(game.clock, now) };
+  return { ...game, result, drawOffered: false, clock: game.clock && stopClock(game.clock, now) };
 }
 
 export const resign = (game: Game, side: Color, now: number): Game =>

@@ -7,34 +7,60 @@ import { opponent } from './result';
 
 type GameControlsProps = {
   names: Record<Color, string>;
+  /** Whoever is holding the device: the player, or the side to move when two people share it. */
   side: Color;
+  /** Set when the other side is a bot, which answers draw offers itself. */
+  botName?: string;
+  /** The bot has offered a draw and is waiting. */
+  drawOffered: boolean;
+  drawRefused: boolean;
   over: boolean;
   onFlip: () => void;
   onResign: (side: Color) => void;
-  onDraw: () => void;
+  onOfferToBot: () => void;
+  onAgreeDraw: () => void;
+  onDeclineDraw: () => void;
 };
 
 type Question = { kind: 'draw' | 'resign'; side: Color };
 
-export function GameControls({ names, side, over, onFlip, onResign, onDraw }: GameControlsProps) {
+export function GameControls({
+  names,
+  side,
+  botName,
+  drawOffered,
+  drawRefused,
+  over,
+  onFlip,
+  onResign,
+  onOfferToBot,
+  onAgreeDraw,
+  onDeclineDraw,
+}: GameControlsProps) {
   const [question, setQuestion] = useState<Question | null>(null);
   const { muted, toggleMute } = useSoundSettings();
 
-  if (question && !over) {
-    const drawOffer = question.kind === 'draw';
+  const asked: Question | null = drawOffered && botName ? { kind: 'draw', side: opponent(side) } : question;
+
+  if (asked && !over) {
+    const drawOffer = asked.kind === 'draw';
     const accept = () => {
-      if (drawOffer) onDraw();
-      else onResign(question.side);
+      if (drawOffer) onAgreeDraw();
+      else onResign(asked.side);
       setQuestion(null);
     };
+    const decline = () => {
+      if (drawOffered) onDeclineDraw();
+      setQuestion(null);
+    };
+    const resignation = botName ? 'Resign this game?' : `${names[asked.side]}, resign this game?`;
+    const offer = botName ? `${botName} offers a draw.` : `${names[opponent(asked.side)]}, will you take a draw?`;
     return (
       <div className="controls" role="group" aria-label={drawOffer ? 'Draw offer' : 'Resign'}>
         <p className="mr-auto font-medium">
-          {drawOffer
-            ? `${names[opponent(question.side)]}, will you take a draw?`
-            : `${names[question.side]}, resign this game?`}
+          {drawOffer ? offer : resignation}
         </p>
-        <Button autoFocus onClick={() => setQuestion(null)}>
+        <Button autoFocus={!drawOffered} onClick={decline}>
           {drawOffer ? 'Decline' : 'Keep playing'}
         </Button>
         <Button look="filled" onClick={accept}>
@@ -56,7 +82,11 @@ export function GameControls({ names, side, over, onFlip, onResign, onDraw }: Ga
       </Button>
       {!over && (
         <>
-          <Button className="ml-auto" onClick={() => setQuestion({ kind: 'draw', side })}>
+          <Button
+            className="ml-auto"
+            disabled={drawRefused}
+            onClick={() => (botName ? onOfferToBot() : setQuestion({ kind: 'draw', side }))}
+          >
             Offer draw
           </Button>
           <Button onClick={() => setQuestion({ kind: 'resign', side })}>Resign</Button>

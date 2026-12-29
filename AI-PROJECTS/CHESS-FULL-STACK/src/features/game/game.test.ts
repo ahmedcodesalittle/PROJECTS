@@ -7,7 +7,7 @@ import { sayMove } from './wording';
 const START = 1_000_000;
 
 function table(minutes: Game['minutes'] = null) {
-  const game = newGame({ names: { w: 'Asha', b: 'Ben' }, minutes, turnBoard: true }, 'test', START);
+  const game = newGame({ names: { w: 'Asha', b: 'Ben' }, minutes, turnBoard: true, bot: null }, 'test', START);
   return { game, position: positionOf(game) };
 }
 

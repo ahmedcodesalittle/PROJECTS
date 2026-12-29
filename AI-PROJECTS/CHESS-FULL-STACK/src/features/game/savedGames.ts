@@ -20,15 +20,19 @@ export async function saveGame(game: Game): Promise<void> {
   await (await database()).put('games', game);
 }
 
+/** Games saved before there were bots have none of these. */
+const BEFORE_BOTS = { bot: null, said: [], drawOffered: false };
+
 export async function loadGame(id: string): Promise<Game | undefined> {
-  return (await database()).get('games', id);
+  const saved = await (await database()).get('games', id);
+  return saved && { ...BEFORE_BOTS, ...saved };
 }
 
 export async function latestUnfinished(): Promise<Game | null> {
   const transaction = (await database()).transaction('games');
   let cursor = await transaction.store.index('startedAt').openCursor(null, 'prev');
   while (cursor) {
-    if (!cursor.value.result && cursor.value.moves.length > 0) return cursor.value;
+    if (!cursor.value.result && cursor.value.moves.length > 0) return { ...BEFORE_BOTS, ...cursor.value };
     cursor = await cursor.continue();
   }
   return null;

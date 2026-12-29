@@ -25,6 +25,9 @@ type GameStore = {
   move: (turn: Turn) => boolean;
   resign: (side: Color) => void;
   agreeDraw: () => void;
+  offerDraw: () => void;
+  declineDraw: () => void;
+  say: (text: string) => void;
   checkFlag: () => void;
 };
 
@@ -80,6 +83,21 @@ export const useGame = create<GameStore>((set, get) => {
     agreeDraw() {
       const { game } = get();
       if (game && !game.result) keep(agreeDraw(game, Date.now()));
+    },
+
+    offerDraw() {
+      const { game } = get();
+      if (game && !game.result) keep({ ...game, drawOffered: true });
+    },
+
+    declineDraw() {
+      const { game } = get();
+      if (game) keep({ ...game, drawOffered: false });
+    },
+
+    say(text) {
+      const { game } = get();
+      if (game) keep({ ...game, said: [...game.said, { ply: game.moves.length, text }] });
     },
 
     checkFlag() {

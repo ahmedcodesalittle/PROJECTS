@@ -8,6 +8,8 @@ export type TrackedPiece = {
   square: Square;
 };
 
+export const WORTH: Record<PieceSymbol, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+
 const BACK_RANK: PieceSymbol[] = ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'];
 const FILES = 'abcdefgh';
 

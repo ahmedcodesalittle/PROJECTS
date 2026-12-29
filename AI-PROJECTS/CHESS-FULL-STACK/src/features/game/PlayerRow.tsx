@@ -1,9 +1,9 @@
-import type { Color, PieceSymbol } from 'chess.js';
+import type { Color } from 'chess.js';
+import { Portrait } from '@/features/bots/Portrait';
+import type { BotId } from '@/features/bots/roster';
 import { type Clock, LOW_TIME, clockFace, timeLeft } from './clock';
-import type { TrackedPiece } from './pieces';
+import { type TrackedPiece, WORTH } from './pieces';
 import { PIECE_NAMES } from './wording';
-
-const WORTH: Record<PieceSymbol, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 
 const total = (pieces: TrackedPiece[], color: Color) =>
   pieces.filter((piece) => piece.color === color).reduce((sum, piece) => sum + WORTH[piece.type], 0);
@@ -11,6 +11,7 @@ const total = (pieces: TrackedPiece[], color: Color) =>
 type PlayerRowProps = {
   side: Color;
   name: string;
+  bot?: BotId;
   pieces: TrackedPiece[];
   taken: TrackedPiece[];
   toMove: boolean;
@@ -18,7 +19,7 @@ type PlayerRowProps = {
   now: number;
 };
 
-export function PlayerRow({ side, name, pieces, taken, toMove, clock, now }: PlayerRowProps) {
+export function PlayerRow({ side, name, bot, pieces, taken, toMove, clock, now }: PlayerRowProps) {
   const other = side === 'w' ? 'b' : 'w';
   const captured = taken
     .filter((piece) => piece.color === other)
@@ -29,7 +30,8 @@ export function PlayerRow({ side, name, pieces, taken, toMove, clock, now }: Pla
 
   return (
     <div className="player" data-to-move={toMove || undefined}>
-      <div className="min-w-0">
+      {bot && <Portrait bot={bot} size={52} />}
+      <div className="mr-auto min-w-0">
         <p className="truncate font-medium">
           {name}
           {toMove && <span className="sr-only">, to move</span>}

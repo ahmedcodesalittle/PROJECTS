@@ -50,5 +50,5 @@ export function sayResult(result: Result, names: Record<Color, string>): { headl
       : result.ending === 'time'
         ? `${loser} ran out of time.`
         : `${loser} resigned.`;
-  return { headline: `${winner} wins`, detail };
+  return { headline: winner === 'You' ? 'You win' : `${winner} wins`, detail };
 }
