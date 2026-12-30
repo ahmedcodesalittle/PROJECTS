@@ -88,7 +88,7 @@ test('a dragged piece stays under the pointer from both sides of the board', asy
   for (const side of ['w', 'b'] as const) {
     if (side === 'b') {
       await playMoves(page, ['e2e4']);
-      await page.getByRole('button', { name: 'Flip' }).click();
+      await page.getByRole('button', { name: 'Flip the board' }).click();
       await page.waitForTimeout(800);
     }
     const from = side === 'w' ? 'b1' : 'b8';

@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Board } from '@/features/board/Board';
-import { arrive } from '@/features/board/arrival';
+import { BoardView } from '@/features/board/BoardView';
+import { ViewSwitch } from '@/features/board/ViewSwitch';
 import { type Turn, positionAfter } from '@/features/game/game';
 import { moveLabel } from '@/features/review/story';
 import { unlockSoundOnFirstTouch } from '@/lib/sound';
@@ -68,7 +68,6 @@ function Attempt({ puzzle, left, onNext }: { puzzle: Puzzle; left: number; onNex
   const over = outcome === 'solved' || outcome === 'shown';
 
   useEffect(() => {
-    arrive();
     return () => window.clearTimeout(takeBack.current);
   }, []);
 
@@ -107,7 +106,7 @@ function Attempt({ puzzle, left, onNext }: { puzzle: Puzzle; left: number; onNex
   return (
     <main className="table-layout">
       <div className="table-board">
-        <Board position={position} facing={player} playable={!over && !tried} onTurn={answer} />
+        <BoardView position={position} facing={player} playable={!over && !tried} onTurn={answer} />
       </div>
       <div className="table-side flex flex-col items-start gap-5">
         <div>
@@ -135,6 +134,7 @@ function Attempt({ puzzle, left, onNext }: { puzzle: Puzzle; left: number; onNex
               Show me
             </Button>
           )}
+          <ViewSwitch />
         </div>
       </div>
     </main>

@@ -4,8 +4,7 @@ import type { Color } from 'chess.js';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { Board } from '@/features/board/Board';
-import { arrive } from '@/features/board/arrival';
+import { BoardView } from '@/features/board/BoardView';
 import { useBotOpponent } from '@/features/bots/useBotOpponent';
 import { useSettings } from '@/features/settings/settings';
 import { readAloud } from '@/lib/readAloud';
@@ -72,14 +71,10 @@ function Table({ game, position }: { game: Game; position: Position }) {
   const lastMove = position.moves.at(-1);
 
   useEffect(() => {
-    arrive();
-  }, []);
-
-  useEffect(() => {
     // Coming back to a finished game is not a reason to celebrate again.
     if (alreadyOver || !showResult) return;
     const { sound, confetti } = finaleFor({ result, bot });
-    const board = document.querySelector('.board-frame');
+    const board = document.querySelector('.table-board');
     const hush = sound ? playSound(sound) : null;
     const sweep = confetti && board ? throwConfetti(board) : null;
     return () => {
@@ -150,7 +145,7 @@ function Table({ game, position }: { game: Game; position: Position }) {
         </p>
       )}
       <div className="table-board">
-        <Board
+        <BoardView
           position={position}
           facing={facing}
           playable={!result && side === player}

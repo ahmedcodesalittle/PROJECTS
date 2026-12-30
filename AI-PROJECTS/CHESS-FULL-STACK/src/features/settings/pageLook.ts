@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from 'react';
-import type { Mode } from './look';
+import { type Mode, type Theme, themeAround } from './look';
 
 function watch(onChange: () => void) {
   const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, { attributeFilter: ['data-mode'] });
+  observer.observe(document.documentElement, { attributeFilter: ['data-mode', 'data-theme'] });
   return () => observer.disconnect();
 }
 
@@ -13,4 +13,12 @@ export const usePageMode = (): Mode =>
     watch,
     () => (document.documentElement.dataset.mode === 'dark' ? 'dark' : 'light'),
     () => 'light',
+  );
+
+/** The theme the page is wearing right now. Ask this, not the settings, before reading colours from the stylesheet. */
+export const usePageTheme = (): Theme =>
+  useSyncExternalStore(
+    watch,
+    () => themeAround(document.documentElement),
+    () => 'wood',
   );

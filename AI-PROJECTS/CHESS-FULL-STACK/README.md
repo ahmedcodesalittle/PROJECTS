@@ -6,6 +6,8 @@ Chess on a wood, paper or stone board you can almost pick up. In chess, a sideli
 
 ![The story of a game, with a what-if branching off it](docs/review.png)
 
+![The same boards in 3D](docs/solid.jpg)
+
 ![Wood, paper and stone, each in light and dark](docs/looks.png)
 
 ## What works today
@@ -15,6 +17,7 @@ Chess on a wood, paper or stone board you can almost pick up. In chess, a sideli
 - What-ifs: go back to any move, play something else, and compare it with the real game
 - Your own mistakes come back as puzzles after 1, 3, 7 and 21 days
 - Wood, paper and stone boards, each in light and dark. Paper pieces fold and tear, stone ones shatter, and each has its own sounds
+- A 3D board you can turn and zoom, with the same rules, moves and keyboard control as the flat one
 - Settings for your name, board, coordinates, sounds, reduced motion, a high-contrast board, larger moves and moves read aloud
 - Two players on one device, with a board that turns to face whoever is moving
 - 5, 10 or 30 minutes each, or no clock
@@ -22,7 +25,7 @@ Chess on a wood, paper or stone board you can almost pick up. In chess, a sideli
 - Every rule: promotion, castling, en passant, stalemate, repetition, fifty moves, dead positions, and draws on time
 - Games are saved in the browser, listed, and can be picked up later or copied as PGN
 
-A 3D view, accounts and online play come next.
+Accounts and online play come next.
 
 ## Running it
 
@@ -64,6 +67,14 @@ Each explanation has to be proved on the board before it is used: a piece really
 `src/features/game` holds the rules, clocks and results as plain functions. `src/features/board` draws the position and animates it. A saved game is only its moves and clock, so the position is always replayed from the start.
 
 A look is a pair of attributes on the page, theme and mode. The colours live in `src/app/themes.css`, and how each material moves, breaks and falls at checkmate is in `src/features/board/manners`. The choice is applied before the first paint, so the page never flashes the wrong one.
+
+## How the 3D board works
+
+Nothing is modelled by hand or downloaded as a model. Pawns, bishops, rooks, queens and kings are profiles turned on a lathe, with battlements, crown points and crosses added. The knight's outline is filled with small triangles and inflated, so it looks carved. Paper pieces are the drawn ones, cut out of thick card. When stone breaks, the piece's own triangles are sorted into shards.
+
+It uses React Three Fiber and is only fetched when somebody asks for it. It opens looking straight down, lined up with the flat board, then leans back. Frames are drawn only while something moves. If they stay under 30 a second, it first lowers the sharpness, then returns to the flat board and says why. Both boards share one hook for choosing moves, in `src/features/board/useMoveChoice.ts`.
+
+## Clocks
 
 Clocks store the time left and the moment they started, never a countdown. A sleeping tab or a reload therefore cannot give anyone extra time. Closing a two-player game for more than 90 seconds pauses it.
 

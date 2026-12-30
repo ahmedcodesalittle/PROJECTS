@@ -1,8 +1,8 @@
 import { type Manner, cutUp, fadeOut } from './manner';
 
 /** The recording is one long tear, over in about a third of a second. */
-const TEAR = 360;
-const DRIFT = 340;
+export const TEAR = 360;
+export const DRIFT = 340;
 
 /** A ragged line down the middle of the king, shared by both halves. */
 const EDGE = ['53% 0%', '47% 11%', '55% 21%', '46% 33%', '54% 44%', '45% 56%', '52% 67%', '44% 79%', '50% 90%', '46% 100%'];

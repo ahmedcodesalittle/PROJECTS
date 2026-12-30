@@ -3,11 +3,9 @@
 import { Tick } from '@/ui/Tick';
 import { ThemeChoice } from './ThemeChoice';
 import { useSettings, useSettled } from './settings';
-import { usePageMode } from './usePageMode';
 
 export function AccessibilitySettings() {
   const { theme, stillness, highContrast, largeMoves, readAloud, change } = useSettings();
-  const mode = usePageMode();
   if (!useSettled()) return null;
   return (
     <>
@@ -33,10 +31,7 @@ export function AccessibilitySettings() {
           onChange={(on) => change({ readAloud: on })}
         />
       </div>
-      <div className="flex flex-col gap-2">
-        <p className="font-medium">Theme</p>
-        <ThemeChoice value={theme} mode={mode} onChange={(picked) => change({ theme: picked })} />
-      </div>
+      <ThemeChoice value={theme} onChange={(picked) => change({ theme: picked })} />
     </>
   );
 }

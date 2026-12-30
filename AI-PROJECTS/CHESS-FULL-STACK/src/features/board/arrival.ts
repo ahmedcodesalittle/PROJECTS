@@ -4,13 +4,14 @@ export const ARRIVED = 'sideline:arrived';
 const SHORTEST = 1100;
 const TILT = 620;
 
-let underway = false;
+let arriving: Promise<void> | null = null;
 
-/** Ends the loader and brings the pieces on. Safe to call from every page: it runs once per visit. */
-export async function arrive(): Promise<void> {
+/** Ends the loader and brings the pieces on. Every board calls this, but it runs once per visit. */
+export const arrive = (): Promise<void> => (arriving ??= bringOn());
+
+async function bringOn(): Promise<void> {
   const page = document.documentElement;
-  if (underway || page.dataset.scene !== 'loading') return;
-  underway = true;
+  if (page.dataset.scene !== 'loading') return;
 
   const scene = createScene();
   let skipped = false;

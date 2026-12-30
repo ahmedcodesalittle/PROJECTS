@@ -41,19 +41,25 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test('a board can be previewed, then saved, and is there from the first paint afterwards', async ({ page }) => {
-  await page.goto('/settings/board');
+test('one click on a board wears it everywhere, from the first paint afterwards', async ({ page }) => {
+  await page.goto('/settings/appearance');
   await page.locator('.theme-choice label', { hasText: 'Stone' }).click();
-  await expect(page.locator('.board-preview')).toHaveAttribute('data-theme', 'stone');
-  await expect(html(page)).toHaveAttribute('data-theme', 'wood');
-  await page.getByRole('button', { name: 'Use this board' }).click();
   await expect(html(page)).toHaveAttribute('data-theme', 'stone');
+  await expect(page.locator('.settings-page').getByRole('button', { name: /use|save/i })).toHaveCount(0);
 
   const pictures: string[] = [];
   page.on('request', (request) => /\/(pieces|boards)\//.test(request.url()) && pictures.push(request.url()));
   await page.goto('/', { waitUntil: 'networkidle' });
   await expect(html(page)).toHaveAttribute('data-theme', 'stone');
   expect(pictures.filter((url) => /wood|paper/.test(url))).toEqual([]);
+});
+
+test('a visit can begin on the page with the board samples', async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.removeItem('sideline:arrived'));
+  await page.goto('/settings/appearance');
+  await expect(html(page)).not.toHaveAttribute('data-scene', 'loading');
+  await page.locator('.theme-choice label', { hasText: 'Paper' }).click();
+  await expect(html(page)).toHaveAttribute('data-theme', 'paper');
 });
 
 test('dark mode can be chosen, or follow the device', async ({ page }) => {
@@ -142,9 +148,8 @@ test('coordinates can sit inside the board or be turned off', async ({ page }) =
   await wear(page, { coordinates: 'off' });
   await page.goto('/');
   await expect(page.locator('.files')).toBeHidden();
-  await page.goto('/settings/board');
+  await page.goto('/settings/appearance');
   await page.locator('.choices label', { hasText: 'Inside' }).click();
-  await page.getByRole('button', { name: 'Use this board' }).click();
   await page.goto('/');
   await expect(page.locator('.files')).toBeVisible();
 });
@@ -189,7 +194,7 @@ test('on a phone, settings are a list of separate pages', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 760 });
   await page.goto('/settings');
   await expect(page.getByRole('heading', { name: 'Profile' })).toBeHidden();
-  for (const name of ['Profile', 'Board and pieces', 'Appearance', 'Sounds', 'Accessibility']) {
+  for (const name of ['Profile', 'Appearance', 'Sounds', 'Accessibility']) {
     await page.getByRole('navigation', { name: 'Settings' }).getByRole('link', { name }).click();
     await expect(page.getByRole('heading', { name, level: 2 })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);

@@ -1,43 +1,15 @@
-import type { Color, Move, PieceSymbol, Square } from 'chess.js';
+import type { Color, Move, Square } from 'chess.js';
 import type { Position } from '@/features/game/game';
 import { castlingRook } from '@/features/game/pieces';
-import { type Theme, themeAround } from '@/features/settings/look';
+import { themeAround } from '@/features/settings/look';
 import { type Scene, prefersReducedMotion } from '@/lib/animation';
 import { playSound } from '@/lib/sound';
-import type { Manner, Parts } from './manners/manner';
-import { paper } from './manners/paper';
-import { stone } from './manners/stone';
-import { wood } from './manners/wood';
+import { CAPTURING, FADE, HURRIED, QUIET, playMoveSound } from './approaches';
+import { MANNERS } from './manners';
+import type { Parts } from './manners/manner';
 import { type Seat, seatOf, seatTransform } from './squares';
 
-const MANNERS: Record<Theme, Manner> = { wood, paper, stone };
-
 const SETTLE = 'cubic-bezier(.2, .7, .2, 1)';
-const STRIKE = 'cubic-bezier(.5, .05, .8, .6)';
-const FADE = 120;
-const HURRIED = 160;
-
-type Approach = { duration: number; contact: number; lift: number; bend: number };
-
-const QUIET: Record<PieceSymbol, Approach> = {
-  p: { duration: 200, contact: 0.7, lift: 5, bend: 0 },
-  n: { duration: 220, contact: 0.7, lift: 34, bend: 0 },
-  b: { duration: 210, contact: 0.7, lift: 7, bend: 0 },
-  r: { duration: 210, contact: 0.7, lift: 7, bend: 0 },
-  q: { duration: 215, contact: 0.7, lift: 7, bend: 0 },
-  k: { duration: 220, contact: 0.7, lift: 5, bend: 0 },
-};
-
-/** Each attacker has its own way in. `contact` is how far through the approach it reaches the victim. */
-const CAPTURING: Record<PieceSymbol, Approach & { easing: string }> = {
-  p: { duration: 230, easing: 'cubic-bezier(.3, 0, .2, 1)', contact: 0.35, lift: 0, bend: 0 },
-  n: { duration: 330, easing: 'cubic-bezier(.35, .1, .7, .8)', contact: 0.86, lift: 62, bend: 0 },
-  b: { duration: 190, easing: STRIKE, contact: 0.74, lift: 0, bend: 0.06 },
-  r: { duration: 230, easing: STRIKE, contact: 0.82, lift: 0, bend: 0 },
-  q: { duration: 310, easing: 'cubic-bezier(.45, .05, .4, 1)', contact: 0.6, lift: 8, bend: 0.22 },
-  k: { duration: 420, easing: 'cubic-bezier(.45, 0, .25, 1)', contact: 0.55, lift: 9, bend: 0 },
-};
-
 const STEPS = [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1];
 
 function travel(from: Seat, to: Seat, bend: number): Keyframe[] {
@@ -95,13 +67,12 @@ export function showMove({ scene, board, position, move, facing, dropped, hurrie
   const victim = position.justTaken && partsOf(board, position.justTaken.id);
   const rook = castlingRook(move);
   const check = position.chess.isCheck() && !position.chess.isCheckmate();
-  const sound = `${theme}-${check ? 'check' : 'move'}` as const;
   if (!mover) return 0;
 
   if (prefersReducedMotion()) {
     scene.animate(mover.seat, [{ opacity: 0 }, { opacity: 1 }], { duration: FADE });
     if (victim) scene.animate(victim.seat, [{ opacity: 1 }, { opacity: 0 }], { duration: FADE });
-    playSound(sound);
+    playSound(`${theme}-${check ? 'check' : 'move'}`);
     return FADE;
   }
 
@@ -146,14 +117,7 @@ export function showMove({ scene, board, position, move, facing, dropped, hurrie
     if (move.piece === 'r' && !hurried) shake(scene, board, from, to, contact);
   }
 
-  const landing = victim ? contact : duration * 0.85;
-  const { with: moment, rate } = manner.moveSound;
-  playSound(sound, {
-    delay: check || moment === 'landing' ? landing - manner.knock : 0,
-    rate: check ? 1 : victim ? 0.86 * rate : rate,
-    gain: victim && !check ? 1.25 : 1,
-  });
-
+  playMoveSound({ theme, check, taking: Boolean(victim), landing: victim ? contact : duration * 0.85 });
   return duration;
 }
 

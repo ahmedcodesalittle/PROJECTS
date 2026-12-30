@@ -1,12 +1,14 @@
 export const THEMES = ['wood', 'paper', 'stone'] as const;
 export type Theme = (typeof THEMES)[number];
 export type Mode = 'light' | 'dark';
+export type View = '2d' | '3d';
 export type Coordinates = 'outside' | 'inside' | 'off';
 
 /** The part of the settings that changes how the page is drawn. */
 export type Look = {
   theme: Theme;
   mode: Mode | 'device';
+  view: View;
   coordinates: Coordinates;
   stillness: 'device' | 'always';
   highContrast: boolean;
@@ -16,6 +18,7 @@ export type Look = {
 export const FIRST_LOOK: Look = {
   theme: 'wood',
   mode: 'light',
+  view: '2d',
   coordinates: 'outside',
   stillness: 'device',
   highContrast: false,
@@ -41,7 +44,7 @@ export function dressPage(look: Partial<Look>) {
   page.dataset.motion = look.stillness === 'always' || wants('(prefers-reduced-motion: reduce)') ? 'reduced' : 'full';
 }
 
-/** The theme a part of the page is wearing, which in a preview may not be the page's own. */
+/** The theme a part of the page is wearing. A sample of another board wears its own. */
 export function themeAround(element: Element): Theme {
   const theme = element.closest<HTMLElement>('[data-theme]')?.dataset.theme;
   return THEMES.find((known) => known === theme) ?? 'wood';

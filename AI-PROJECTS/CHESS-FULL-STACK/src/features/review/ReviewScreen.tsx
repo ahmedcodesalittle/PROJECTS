@@ -3,8 +3,8 @@
 import type { Color } from 'chess.js';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Board } from '@/features/board/Board';
-import { arrive } from '@/features/board/arrival';
+import { BoardView } from '@/features/board/BoardView';
+import { ViewSwitch } from '@/features/board/ViewSwitch';
 import { type Game, type Turn, positionAfter } from '@/features/game/game';
 import { opponent, resultOnBoard } from '@/features/game/result';
 import { chancesOf, sayResult } from '@/features/game/wording';
@@ -94,7 +94,6 @@ function Study({ game, session, startAt }: StudyProps) {
   }, [branches, at]);
 
   useEffect(() => {
-    arrive();
     return () => window.clearTimeout(replayTimer.current);
   }, []);
 
@@ -200,7 +199,7 @@ function Study({ game, session, startAt }: StudyProps) {
             ]}
           />
         ) : (
-          <Board
+          <BoardView
             position={position}
             facing={player}
             playable={trying && !waiting && !position.chess.isGameOver()}
@@ -231,6 +230,7 @@ function Study({ game, session, startAt }: StudyProps) {
           >
             <LastIcon />
           </Button>
+          {!comparing && <ViewSwitch />}
           <p className="chances">
             <span>
               {chancesOf(names[player])} {chance === null ? '...' : `${Math.round(chance)}%`}

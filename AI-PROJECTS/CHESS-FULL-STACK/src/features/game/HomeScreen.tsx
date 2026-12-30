@@ -3,7 +3,6 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Board } from '@/features/board/Board';
-import { arrive } from '@/features/board/arrival';
 import { useSettings, useSettled } from '@/features/settings/settings';
 import { unlockSoundOnFirstTouch } from '@/lib/sound';
 import { SetupPanel } from './SetupPanel';
@@ -26,7 +25,6 @@ export function HomeScreen() {
   const facing = setup.against === 'character' && setup.side === 'b' ? 'b' : 'w';
 
   useEffect(() => {
-    arrive();
     return unlockSoundOnFirstTouch();
   }, []);
 

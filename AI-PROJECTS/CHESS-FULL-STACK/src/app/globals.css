@@ -504,6 +504,76 @@
     color: var(--label-odd);
   }
 
+  /* The 3D board sits exactly over the flat one, so either can fade into the other. */
+
+  .board-view {
+    position: relative;
+    width: var(--board);
+  }
+
+  .board-view > .board-frame {
+    width: 100%;
+  }
+
+  .board-solid {
+    position: relative;
+    aspect-ratio: 1;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .board-view:not([data-stage='solid']) > .board-solid {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms linear;
+  }
+
+  .board-view[data-stage='fading'] > .board-solid {
+    opacity: 1;
+  }
+
+  /* Here for the keyboard and screen readers. The focused square is drawn on the 3D board instead. */
+  .board-solid .cells {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .board-solid .promotion {
+    left: 25% !important;
+    top: 8% !important;
+    bottom: auto !important;
+    flex-direction: row;
+    width: 50%;
+  }
+
+  .board-solid .promotion button {
+    flex: 1;
+  }
+
+  .reset-view {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    background: var(--surface);
+  }
+
+  .board-note {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 12px;
+    background: var(--surface);
+    border: 1px solid var(--muted);
+  }
+
   .promotion {
     position: absolute;
     display: flex;
@@ -1025,25 +1095,32 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: 4px;
     min-height: 44px;
   }
 
-  @media (max-width: 460px) {
-    .controls {
-      gap: 4px;
-    }
+  .controls .button {
+    padding-inline: 12px;
+  }
 
+  .table-controls {
+    container-type: inline-size;
+  }
+
+  /* Keeps everything on one line. */
+  @container (max-width: 364px) {
+    .flip-word {
+      display: none;
+    }
+  }
+
+  .controls .button-plain {
+    padding-inline: 8px;
+  }
+
+  @media (max-width: 460px) {
     .controls > p {
       flex-basis: 100%;
-    }
-
-    .controls .button {
-      padding-inline: 12px;
-    }
-
-    .controls .button-plain {
-      padding-inline: 8px;
     }
   }
 

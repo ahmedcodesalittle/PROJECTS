@@ -34,8 +34,15 @@ export const SoundOffIcon = () => (
 
 export const TurnIcon = () => (
   <Icon>
-    <path d="M4 8.5C5 5.4 8.3 3.6 11.5 4.300c2 .4 3.5 1.7 4.4 3.400M16.4 4.200l-.4 3.7-3.6-.5" />
-    <path d="M16 11.500c-1 3.1-4.3 4.9-7.5 4.2-2-.4-3.5-1.7-4.4-3.400M3.6 15.800l.4-3.7 3.6.5" />
+    <path d="M4 8.5C5 5.4 8.3 3.6 11.5 4.3c2 .4 3.5 1.7 4.4 3.4M16.4 4.2l-.4 3.7-3.6-.5" />
+    <path d="M16 11.5c-1 3.1-4.3 4.9-7.5 4.2-2-.4-3.5-1.7-4.4-3.4M3.6 15.8l.4-3.7 3.6.5" />
+  </Icon>
+);
+
+export const CubeIcon = () => (
+  <Icon>
+    <path d="M10 2.8l6.3 3.5v7.4L10 17.2l-6.3-3.5V6.3z" />
+    <path d="M3.7 6.3L10 9.9l6.3-3.6M10 9.9v7.3" />
   </Icon>
 );
 
@@ -66,7 +73,7 @@ export const LastIcon = () => (
 /** One line of play, and the branch that leaves it. */
 export const SidelineMark = () => (
   <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-    <path d="M7 2.500v19M7 14.500c0-4.5 9.5-3 9.5-8.5" strokeLinecap="round" />
+    <path d="M7 2.5v19M7 14.5c0-4.5 9.5-3 9.5-8.5" strokeLinecap="round" />
     <circle cx="16.5" cy="4.5" r="2.2" fill="currentColor" stroke="none" />
   </svg>
 );

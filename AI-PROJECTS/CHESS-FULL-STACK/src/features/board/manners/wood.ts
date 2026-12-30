@@ -1,8 +1,8 @@
 import { type Manner, fadeOut, tipped } from './manner';
 
-const TOPPLE = 420;
-const ROCK = 470;
-const TOPPLE_KNOCK = 145;
+export const TOPPLE = 420;
+export const ROCK = 470;
+export const TOPPLE_KNOCK = 145;
 
 /** Turned wood: it lifts, lands with a firm stop, and topples when it loses. */
 export const wood: Manner = {

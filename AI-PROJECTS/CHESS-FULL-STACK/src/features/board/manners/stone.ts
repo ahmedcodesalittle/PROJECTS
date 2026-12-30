@@ -1,9 +1,9 @@
 import { type Direction, type Manner, cutUp, fadeOut, tipped } from './manner';
 
 /** In the recording the crack comes at once and the halves land this much later. */
-const CRACK = 35;
-const HALVES_LAND = 370;
-const SETTLE = 260;
+export const CRACK = 35;
+export const HALVES_LAND = 370;
+export const SETTLE = 260;
 
 /** Five pieces that meet at one point, a little off centre, as a blow would leave them. */
 const HEART = '47% 58%';

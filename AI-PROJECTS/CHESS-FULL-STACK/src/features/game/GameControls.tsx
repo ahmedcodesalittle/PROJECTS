@@ -1,6 +1,7 @@
 import type { Color } from 'chess.js';
 import { useState } from 'react';
 import { useSoundSettings } from '@/lib/sound';
+import { ViewSwitch } from '@/features/board/ViewSwitch';
 import { Button } from '@/ui/Button';
 import { SoundOffIcon, SoundOnIcon, TurnIcon } from '@/ui/icons';
 import { opponent } from './result';
@@ -74,12 +75,12 @@ export function GameControls({
     <div className="controls">
       <Button look="plain" onClick={toggleMute} aria-label={muted ? 'Turn sound on' : 'Mute'} title="Mute or unmute (M)">
         {muted ? <SoundOffIcon /> : <SoundOnIcon />}
-        <span className="max-[460px]:hidden">{muted ? 'Muted' : 'Sound'}</span>
       </Button>
-      <Button look="plain" onClick={onFlip}>
+      <Button look="plain" onClick={onFlip} aria-label="Flip the board" title="Flip the board">
         <TurnIcon />
-        Flip
+        <span className="flip-word">Flip</span>
       </Button>
+      <ViewSwitch />
       {!over && (
         <>
           <Button
