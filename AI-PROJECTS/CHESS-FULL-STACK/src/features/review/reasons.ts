@@ -98,7 +98,7 @@ const leavesPiece: Reason = ({ move, after, mover }) => {
 type Hit = { type: PieceSymbol; square: Square };
 
 /** Pieces of `side` that the piece on `from` attacks and would be glad to take. */
-function goodTargets(chess: Chess, from: Square, side: Color): Hit[] {
+export function goodTargets(chess: Chess, from: Square, side: Color): Hit[] {
   const attacker = chess.get(from);
   if (!attacker) return [];
   return chess

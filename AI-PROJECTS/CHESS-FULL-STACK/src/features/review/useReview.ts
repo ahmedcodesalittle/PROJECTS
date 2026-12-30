@@ -25,6 +25,7 @@ export function useReview(id: string) {
   const [attempt, setAttempt] = useState(0);
   const latest = useRef(review);
   const engine = useRef<Engine | null>(null);
+  const underway = useRef(new Set<string>());
 
   const change = useCallback((changes: Partial<Review>, save = true) => {
     latest.current = { ...latest.current, ...changes };
@@ -78,7 +79,7 @@ export function useReview(id: string) {
           .flatMap(({ ply }) => [ply, ply + 1]),
       );
       for (const ply of important) {
-        readings[ply] = await read(getEngine(), moves.slice(0, ply), true);
+        readings[ply] = await read(getEngine(), moves.slice(0, ply), 'hard');
         if (!current) return;
       }
 
@@ -98,11 +99,13 @@ export function useReview(id: string) {
     };
   }, [id, attempt, change, getEngine, dropEngine]);
 
-  /** Works out the chances in a branch position the first time it is looked at. */
+  /** Reads a position in a what-if, once. It also serves for the move it leaves from, if the story is not there yet. */
   const readBranch = useCallback(
     async (node: string, turns: Turn[]) => {
-      if (latest.current.branchReadings[node]) return;
-      const reading = await read(getEngine(), turns).catch(() => null);
+      if (latest.current.branchReadings[node] || underway.current.has(node)) return;
+      underway.current.add(node);
+      const reading = await read(getEngine(), turns, 'steady').catch(() => null);
+      underway.current.delete(node);
       if (reading) change({ branchReadings: { ...latest.current.branchReadings, [node]: reading } });
     },
     [change, getEngine],
@@ -117,7 +120,7 @@ export function useReview(id: string) {
         const random = seededRandom(`${game.id}:${turns.length}:what-if`);
         return (await decide(getEngine(), { bot, strength, chess, turns, clock: null, random })).turn;
       }
-      const { line } = await read(getEngine(), turns, true);
+      const { line } = await read(getEngine(), turns, 'hard');
       return line[0] ? fromUci(line[0]) : null;
     },
     [game, getEngine],

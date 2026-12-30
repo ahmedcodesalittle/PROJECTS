@@ -180,6 +180,33 @@ test('what-ifs can be played, compared, renamed and deleted, and survive a reloa
   await expect(page.locator('.steps-label')).toHaveText('4... g6');
 });
 
+test('every move of a what-if is described as it is played, and judged', async ({ page }) => {
+  await save(page, { moves: MISSED_MATE, result: YOU_RESIGNED });
+  await page.goto('/review/saved?from=7');
+  const notes = page.getByRole('list', { name: 'Move by move' }).getByRole('listitem');
+  await expect(notes).toHaveCount(1);
+  await expect(notes.first()).toContainText('4. d3');
+  await expect(notes.first()).toContainText('You missed mate in one, Qxf7#.', { timeout: 30_000 });
+
+  await page.getByRole('button', { name: 'Back one move' }).click();
+  await page.getByRole('button', { name: 'Try another move from here' }).click();
+  await expect(page.getByText('In the game, you played d3 here.')).toBeVisible();
+
+  await move(page, 'h5', 'e5');
+  await expect(notes.filter({ hasText: '4. Qxe5+' })).toContainText('You took the pawn on e5 with the queen. Check.');
+  await expect(notes.filter({ hasText: '4. Qxe5+' })).toContainText('Blunder');
+  await expect(notes.first()).toContainText('4... Nxe5', { timeout: 10_000 });
+  await expect(notes.first()).toContainText('Viktor took the queen on e5 with the knight.');
+  await expect(notes.first()).toContainText('Viktor is well ahead.');
+
+  await move(page, 'd2', 'd4');
+  await expect(notes.first()).toContainText(/^5\.\.\. /, { timeout: 10_000 });
+  await expect(notes).toHaveCount(2);
+  await page.getByRole('button', { name: 'Show all 4 moves' }).click();
+  await expect(notes).toHaveCount(4);
+  await expect(notes.last()).toContainText('4. Qxe5+');
+});
+
 test('there is no help while a game is still being played', async ({ page }) => {
   await save(page, { moves: 'e4 e5' });
   await page.goto('/review/saved');

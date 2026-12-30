@@ -17,7 +17,7 @@ export type Story = { opening: string; passages: Passage[] };
 
 export const moveLabel = (ply: number, san: string) => `${Math.floor(ply / 2) + 1}${ply % 2 ? '...' : '.'} ${san}`;
 
-function keptThings(chance: number, who: string): string {
+export function keptThings(chance: number, who: string): string {
   if (chance >= 70) return `kept ${who} well ahead`;
   if (chance >= 56) return `kept ${who} ahead`;
   if (chance >= 44) return 'kept things level';

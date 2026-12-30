@@ -14,7 +14,7 @@ Chess on a wood, paper or stone board you can almost pick up. In chess, a sideli
 
 - Five characters to play against, each with a style, a weakness and plenty to say
 - The story of every finished game: up to three moments that decided it, explained in plain words
-- What-ifs: go back to any move, play something else, and compare it with the real game
+- What-ifs: go back to any move and play something else. Each move is described and judged as it is played, and the line can be compared with the real game
 - Your own mistakes come back as puzzles after 1, 3, 7 and 21 days
 - Wood, paper and stone boards, each in light and dark. Paper pieces fold and tear, stone ones shatter, and each has its own sounds
 - A 3D board you can turn and zoom, with the same rules, moves and keyboard control as the flat one

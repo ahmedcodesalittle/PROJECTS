@@ -1263,6 +1263,46 @@
     outline-offset: 3px;
   }
 
+  .notes {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    gap: 12px;
+  }
+
+  .notes li {
+    animation: appear 180ms ease-out;
+  }
+
+  .notes li + li {
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+
+  .notes-move {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .notes-verdict {
+    color: var(--muted);
+  }
+
+  .notes [data-verdict] .notes-verdict {
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .notes :is([data-verdict='mistake'], [data-verdict='blunder']) .notes-verdict {
+    color: var(--alarm);
+  }
+
+  /* As a fill the dark alarm carries white text. As text itself it needs to be lighter. */
+  [data-mode='dark'] .notes :is([data-verdict='mistake'], [data-verdict='blunder']) .notes-verdict {
+    color: color-mix(in srgb, var(--alarm) 60%, white);
+  }
+
   .passage {
     padding-left: 16px;
     border-left: 2px solid var(--inlay);
@@ -1272,6 +1312,7 @@
     border-left-color: var(--alarm);
   }
 
+  .notes-more.button-plain,
   .passage .button-plain,
   .branches .button-plain,
   .review-footer .button-plain {

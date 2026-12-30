@@ -13,6 +13,8 @@ export type Reading = {
 };
 
 const GLANCE = { nodes: 40_000, longest: 900 };
+/** Between the two, for a move somebody has just tried and is waiting to hear about. */
+const STEADY = { nodes: 150_000, longest: 1200 };
 const HARD_LOOK = { nodes: 450_000, longest: 2500 };
 
 /** Chance of winning, 0 to 100, for the side the score belongs to. */
@@ -33,13 +35,15 @@ export function replay(turns: Turn[]): Chess {
   return chess;
 }
 
-export async function read(engine: Engine, turns: Turn[], hard = false): Promise<Reading> {
+const LOOKS = { glance: GLANCE, steady: STEADY, hard: HARD_LOOK };
+
+export async function read(engine: Engine, turns: Turn[], look: keyof typeof LOOKS = 'glance'): Promise<Reading> {
   const over = finished(replay(turns));
   if (over) return over;
   const [best, second] = await engine.search({
     moves: turns.map(toUci),
     candidates: 2,
-    ...(hard ? HARD_LOOK : GLANCE),
+    ...LOOKS[look],
   });
   if (!best) throw new Error('The chess engine had nothing to say');
   return { score: best.score, line: best.line, second: second?.score ?? null };

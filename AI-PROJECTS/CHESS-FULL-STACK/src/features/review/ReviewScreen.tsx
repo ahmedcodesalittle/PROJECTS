@@ -16,11 +16,13 @@ import { BackIcon, FirstIcon, ForwardIcon, LastIcon } from '@/ui/icons';
 import { BranchPanel, defaultName } from './BranchPanel';
 import { BranchTree } from './BranchTree';
 import { Compare } from './Compare';
+import { MoveNotes } from './MoveNotes';
 import { pgnOf } from './pgn';
 import { type Reading, winChance } from './reading';
 import { type Passage, moveLabel, tellStory } from './story';
 import { branchPath, branchRoot, grow, next, plyOnTrunk, previous, prune, rename, trunkId, turnsTo } from './tree';
 import { type Replier, useReview } from './useReview';
+import { voiceOf } from './voice';
 
 /** Two full moves of run-up before the move in question. */
 const RUN_UP = 4;
@@ -88,18 +90,26 @@ function Study({ game, session, startAt }: StudyProps) {
   };
   const chance = chanceFrom(reading, ply);
 
+  const { from: leftAt, chain } = useMemo(() => branchPath(branches, at), [branches, at]);
+  /** Trunk readings come with the story. A what-if can begin before that has got this far, so it may have its own. */
+  const readingAfter = (plies: number) =>
+    plies > leftAt ? branchReadings[chain[plies - leftAt - 1]?.id] : (readings[plies] ?? branchReadings[trunkId(plies)]);
+  const originalMove = trying && !onBranch ? finished.moves[ply] : undefined;
+
   const path = useMemo(() => {
-    const { from, chain } = branchPath(branches, at);
-    return new Set([...Array.from({ length: from + 1 }, (_, step) => trunkId(step)), ...chain.map((node) => node.id)]);
-  }, [branches, at]);
+    return new Set([...Array.from({ length: leftAt + 1 }, (_, step) => trunkId(step)), ...chain.map((node) => node.id)]);
+  }, [leftAt, chain]);
 
   useEffect(() => {
     return () => window.clearTimeout(replayTimer.current);
   }, []);
 
   useEffect(() => {
-    if (onBranch) readBranch(at, turns);
-  }, [onBranch, at, turns, readBranch]);
+    // Every move of the line, in order, in case it was left before the engine had looked at all of them.
+    if (chain.length === 0) return;
+    if (!readings[leftAt]) readBranch(trunkId(leftAt), turns.slice(0, leftAt));
+    chain.forEach((node, index) => readBranch(node.id, turns.slice(0, leftAt + index + 1)));
+  }, [chain, leftAt, turns, readings, readBranch]);
 
   /** Any deliberate step cancels a replay, or a reply that has not arrived yet. */
   function go(id: string | null) {
@@ -150,11 +160,13 @@ function Study({ game, session, startAt }: StudyProps) {
     const mine = grow(trunk, branches, at, turn, crypto.randomUUID().slice(0, 8));
     change({ branches: mine.nodes });
     setAt(mine.id);
+    const after = turnsTo(trunk, mine.nodes, mine.id);
+    // Asked for before the reply, so the player hears about their own move first.
+    if (plyOnTrunk(mine.id) === null) readBranch(mine.id, after);
     if (replier === 'both') return;
 
     const asked = ++visit.current;
     setWaiting(true);
-    const after = turnsTo(trunk, mine.nodes, mine.id);
     const [reply] = await Promise.all([
       replyTo(after, replier).catch(() => null),
       new Promise((resolve) => window.setTimeout(resolve, 500)),
@@ -185,6 +197,17 @@ function Study({ game, session, startAt }: StudyProps) {
   const root = onBranch ? branchRoot(branches, at) : null;
   const gamePly = Math.min(ply, trunk.length);
   const botName = bot ? names[bot.side] : null;
+
+  const notes = (
+    <MoveNotes
+      key={onBranch ? 'what-if' : 'game'}
+      moves={position.moves}
+      since={onBranch ? leftAt : Math.max(0, ply - 1)}
+      names={names}
+      readingAfter={readingAfter}
+      judging={stage !== 'failed'}
+    />
+  );
 
   return (
     <main className="table-layout" data-reviewing="">
@@ -258,13 +281,16 @@ function Study({ game, session, startAt }: StudyProps) {
 
         {trying ? (
           <section className="trying" aria-label="Trying another move">
-            <p className="font-story text-story">
-              {branchEnd
-                ? sayResult(branchEnd, names).detail || 'That line ends here.'
-                : waiting
-                  ? `${replier === 'bot' ? botName : 'The engine'} is thinking.`
-                  : 'Play any move on the board. The real game stays as it was.'}
-            </p>
+            {(branchEnd || waiting || !onBranch) && (
+              <p className="font-story text-story">
+                {branchEnd
+                  ? sayResult(branchEnd, names).detail || 'That line ends here.'
+                  : waiting
+                    ? `${replier === 'bot' ? botName : 'The engine'} is thinking.`
+                    : `${originalMove ? `In the game, ${voiceOf(names[originalMove.color]).subject} played ${originalMove.san} here. ` : ''}Play any move on the board. The real game stays as it was.`}
+              </p>
+            )}
+            {onBranch && notes}
             <Choices
               legend="Who answers"
               options={[
@@ -285,11 +311,14 @@ function Study({ game, session, startAt }: StudyProps) {
             </Button>
           </section>
         ) : (
-          !position.chess.isGameOver() && (
-            <Button look="filled" onClick={() => tryFrom(at)}>
-              Try another move from here
-            </Button>
-          )
+          <>
+            {notes}
+            {!position.chess.isGameOver() && (
+              <Button look="filled" onClick={() => tryFrom(at)}>
+                Try another move from here
+              </Button>
+            )}
+          </>
         )}
 
         <BranchPanel
