@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { AccountLink } from '@/features/account/AccountLink';
 
 const PAGES = [
   { href: '/games', label: 'Games' },
@@ -18,6 +19,7 @@ export function SiteNav() {
           {label}
         </Link>
       ))}
+      <AccountLink />
     </nav>
   );
 }

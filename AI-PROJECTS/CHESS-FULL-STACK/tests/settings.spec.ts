@@ -54,6 +54,23 @@ test('one click on a board wears it everywhere, from the first paint afterwards'
   expect(pictures.filter((url) => /wood|paper/.test(url))).toEqual([]);
 });
 
+test('a visit can begin on any page', async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.removeItem('sideline:arrived'));
+  for (const [path, words] of [
+    ['/games', 'No games yet'],
+    ['/puzzles', 'No puzzles yet'],
+    ['/sign-in', 'Sign in'],
+    ['/settings/account', 'Account'],
+    ['/play/unknown', 'That game isn\'t on this device'],
+    ['/credits', 'Credits'],
+    ['/nowhere', 'There is no page here'],
+  ]) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { name: words, exact: true }).first()).toBeVisible();
+    await expect(page.locator('.curtain')).toBeHidden();
+  }
+});
+
 test('a visit can begin on the page with the board samples', async ({ page }) => {
   await page.addInitScript(() => sessionStorage.removeItem('sideline:arrived'));
   await page.goto('/settings/appearance');

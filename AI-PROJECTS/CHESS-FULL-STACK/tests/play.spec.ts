@@ -47,6 +47,20 @@ test.beforeEach(async ({ page }, info) => {
   await page.addInitScript(() => sessionStorage.setItem('sideline:arrived', '1'));
 });
 
+test('a game that has just ended is kept, however quickly the page is closed', async ({ page }) => {
+  for (let round = 0; round < 5; round++) {
+    await page.goto('/');
+    await page.locator('form label', { hasText: 'Someone here' }).click();
+    await page.getByRole('button', { name: 'Start game' }).click();
+    await page.waitForURL(/\/play\//);
+    await page.getByRole('button', { name: 'Resign' }).click();
+    await page.getByRole('button', { name: 'Resign' }).click();
+    await expect(page.getByRole('heading', { name: 'Black wins' })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Black wins' })).toBeVisible();
+  }
+});
+
 test('the loader plays once per visit and hands over to a playable board', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('data-scene', 'loading');

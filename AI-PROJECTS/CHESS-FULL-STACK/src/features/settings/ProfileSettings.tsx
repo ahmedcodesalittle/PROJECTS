@@ -2,10 +2,12 @@
 
 import type { PieceSymbol } from 'chess.js';
 import { useEffect, useState } from 'react';
-import { ROSTER } from '@/features/bots/roster';
+import { useAccount } from '@/features/account/account';
+import { FULL_ROSTER, ROSTER, botName } from '@/features/bots/roster';
 import { allGames } from '@/features/game/savedGames';
 import { PIECE_NAMES } from '@/features/game/wording';
 import { type BotRecord, recordAgainst } from '@/features/history/summary';
+import { useOwner } from '@/lib/owner';
 import { PieceArt } from '@/ui/PieceArt';
 import { useSettings, useSettled } from './settings';
 
@@ -15,13 +17,15 @@ export function ProfileSettings() {
   const { name, favourite, change } = useSettings();
   const [records, setRecords] = useState<BotRecord[] | null>(null);
   const settled = useSettled();
+  const roster = useOwner() ? FULL_ROSTER : ROSTER;
+  const arrivals = useAccount((account) => account.arrivals);
 
   useEffect(() => {
     allGames().then(
-      (games) => setRecords(ROSTER.map(({ id }) => recordAgainst(id, games))),
+      (games) => setRecords(roster.map(({ id }) => recordAgainst(id, games))),
       () => {},
     );
-  }, []);
+  }, [roster, arrivals]);
 
   if (!settled) return null;
   return (
@@ -71,9 +75,9 @@ export function ProfileSettings() {
             </tr>
           </thead>
           <tbody>
-            {records.map(({ bot, won, lost, drawn }, index) => (
+            {records.map(({ bot, won, lost, drawn }) => (
               <tr key={bot}>
-                <th scope="row">{ROSTER[index].name}</th>
+                <th scope="row">{botName(bot)}</th>
                 <td>{won}</td>
                 <td>{lost}</td>
                 <td>{drawn}</td>

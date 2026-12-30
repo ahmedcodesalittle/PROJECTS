@@ -26,6 +26,7 @@ The GPL-3.0 licence in this folder covers the code and the artwork made for Side
 | Next.js | MIT |
 | React | MIT |
 | React Three Fiber | MIT |
+| Supabase JavaScript client | MIT |
 | Tailwind CSS | MIT |
 | three.js | MIT |
 | Zustand | MIT |

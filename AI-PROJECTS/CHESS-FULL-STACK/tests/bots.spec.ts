@@ -101,8 +101,9 @@ test('draw offers get an answer, and resigning ends it', async ({ page }) => {
   await expect(movesPlayed(page)).toHaveCount(1, { timeout: 8000 });
 });
 
-test('Biscuit stays out of sight until there are accounts', async ({ page }) => {
+test('a guest can see Biscuit, but not choose him', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByText('Marguerite')).toBeVisible();
-  await expect(page.getByText('Biscuit')).toHaveCount(0);
+  await expect(page.getByRole('radio', { name: /Marguerite/ })).toBeAttached();
+  await expect(page.getByText('Only plays people with an account.')).toBeVisible();
+  await expect(page.getByRole('radio', { name: /Biscuit/ })).toHaveCount(0);
 });

@@ -24,8 +24,9 @@ Chess on a wood, paper or stone board you can almost pick up. In chess, a sideli
 - Drag, tap or keyboard, with moves read out to screen readers
 - Every rule: promotion, castling, en passant, stalemate, repetition, fifty moves, dead positions, and draws on time
 - Games are saved in the browser, listed, and can be picked up later or copied as PGN
+- With an account, games, what-ifs and puzzles follow you to every device, and Biscuit will play you
 
-Accounts and online play come next.
+Online play comes next.
 
 ## Running it
 
@@ -36,12 +37,14 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:3000.
+Then open http://localhost:3000. Everything but accounts works straight away.
+
+For accounts, make a [Supabase](https://supabase.com) project with Google sign-in turned on, run the files in `supabase/migrations` in its SQL Editor, and copy `.env.example` to `.env.local` with your own keys.
 
 | Command | Does |
 |---|---|
 | `npm test` | Rules, clocks, reviews, puzzles and 120 full bot games |
-| `npm run build` then `npm run test:browser` | Whole games in Chrome |
+| `npm run test:browser` | Whole games and accounts in Chrome, against a stand-in for Supabase |
 | `npm run typecheck`, `npm run lint` | Static checks |
 
 ## How the bots choose
@@ -73,6 +76,12 @@ A look is a pair of attributes on the page, theme and mode. The colours live in 
 Nothing is modelled by hand or downloaded as a model. Pawns, bishops, rooks, queens and kings are profiles turned on a lathe, with battlements, crown points and crosses added. The knight's outline is filled with small triangles and inflated, so it looks carved. Paper pieces are the drawn ones, cut out of thick card. When stone breaks, the piece's own triangles are sorted into shards.
 
 It uses React Three Fiber and is only fetched when somebody asks for it. It opens looking straight down, lined up with the flat board, then leans back. Frames are drawn only while something moves. If they stay under 30 a second, it first lowers the sharpness, then returns to the flat board and says why. Both boards share one hook for choosing moves, in `src/features/board/useMoveChoice.ts`.
+
+## How accounts work
+
+The browser's own database always comes first, so the game never waits for a server and carries on without one. Beside every game it notes whose it is and whether the server has the latest. Every save names the version it was based on. If another device got there first the save is refused, the two copies are combined, and it is sent again. A game only ever grows, so the copy that went further wins.
+
+Row level security in Postgres keeps people to their own rows. `npm test` runs the real migrations in an in-memory Postgres and tries to break in. The Supabase library is only downloaded by people who sign in.
 
 ## Clocks
 

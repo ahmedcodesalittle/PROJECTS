@@ -184,7 +184,7 @@ function Study({ game, session, startAt }: StudyProps) {
     const parent = branches.find((node) => node.id === id)?.parent ?? trunkId(from);
     if (path.has(id)) go(parent);
     setComparing(false);
-    change({ branches: prune(branches, id) });
+    change({ branches: prune(branches, id), removed: [...review.removed, id] });
   }
 
   async function copyPgn() {

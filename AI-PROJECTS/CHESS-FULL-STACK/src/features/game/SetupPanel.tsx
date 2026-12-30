@@ -3,9 +3,14 @@
 import type { Color } from 'chess.js';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { ImportOffer } from '@/features/account/ImportOffer';
+import { useAccount } from '@/features/account/account';
+import { ACCOUNTS_ON } from '@/features/account/configured';
+import { signInPath } from '@/features/account/paths';
 import { Portrait } from '@/features/bots/Portrait';
-import { ROSTER, STRENGTHS } from '@/features/bots/roster';
+import { BISCUIT, FULL_ROSTER, ROSTER, STRENGTHS } from '@/features/bots/roster';
 import { countDue } from '@/features/puzzles/savedPuzzles';
+import { useOwner } from '@/lib/owner';
 import { Button } from '@/ui/Button';
 import { Choices } from '@/ui/Choices';
 import type { Minutes } from './clock';
@@ -39,11 +44,13 @@ export function SetupPanel({ whiteIs, setup, onChange, onStart }: SetupPanelProp
   const [due, setDue] = useState(0);
   const change = (changes: Partial<Setup>) => onChange({ ...setup, ...changes });
   const alone = setup.against === 'character';
+  const member = useOwner() !== null;
+  const arrivals = useAccount((account) => account.arrivals);
 
   useEffect(() => {
     latestUnfinished().then(setUnfinished, () => {});
     countDue(Date.now()).then(setDue, () => {});
-  }, []);
+  }, [member, arrivals]);
 
   return (
     <form
@@ -55,6 +62,7 @@ export function SetupPanel({ whiteIs, setup, onChange, onStart }: SetupPanelProp
     >
       <h1 className="text-title font-bold">Play</h1>
 
+      <ImportOffer />
       {unfinished && <ContinueLink game={unfinished} />}
       {due > 0 && (
         <Link href="/puzzles" className="text-link self-start">
@@ -77,7 +85,7 @@ export function SetupPanel({ whiteIs, setup, onChange, onStart }: SetupPanelProp
         <>
           <fieldset className="roster">
             <legend className="sr-only">Character</legend>
-            {ROSTER.map(({ id, name, tagline }) => (
+            {(member ? FULL_ROSTER : ROSTER).map(({ id, name, tagline }) => (
               <label key={id}>
                 <input
                   type="radio"
@@ -93,13 +101,27 @@ export function SetupPanel({ whiteIs, setup, onChange, onStart }: SetupPanelProp
                 </span>
               </label>
             ))}
+            {ACCOUNTS_ON && !member && (
+              <div className="roster-locked">
+                <Portrait bot={BISCUIT.id} size={44} />
+                <span className="min-w-0">
+                  <span className="block font-medium">{BISCUIT.name}</span>
+                  <span className="block text-small">Only plays people with an account.</span>
+                </span>
+                <Link href={signInPath('/')} className="text-link">
+                  Sign in
+                </Link>
+              </div>
+            )}
           </fieldset>
-          <Choices
-            legend="Strength"
-            options={STRENGTHS.map(({ id, label }) => ({ label, value: id }))}
-            value={setup.strength}
-            onChange={(strength) => change({ strength })}
-          />
+          {setup.bot !== 'biscuit' && (
+            <Choices
+              legend="Strength"
+              options={STRENGTHS.map(({ id, label }) => ({ label, value: id }))}
+              value={setup.strength}
+              onChange={(strength) => change({ strength })}
+            />
+          )}
         </>
       ) : (
         <PlayerNames whiteIs={whiteIs} names={setup.names} onChange={(names) => change({ names })} />

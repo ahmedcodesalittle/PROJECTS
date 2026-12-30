@@ -2,10 +2,13 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { ImportOffer } from '@/features/account/ImportOffer';
+import { useAccount } from '@/features/account/account';
 import { Portrait } from '@/features/bots/Portrait';
-import { ROSTER, STRENGTHS } from '@/features/bots/roster';
-import type { Game } from '@/features/game/game';
+import { BISCUIT, FULL_ROSTER, ROSTER, STRENGTHS } from '@/features/bots/roster';
+import type { BotOpponent, Game } from '@/features/game/game';
 import { allGames } from '@/features/game/savedGames';
+import { useOwner } from '@/lib/owner';
 import { Button } from '@/ui/Button';
 import { Choices } from '@/ui/Choices';
 import { Notice } from '@/ui/Notice';
@@ -26,16 +29,20 @@ export function GamesScreen() {
   const [against, setAgainst] = useState('everyone');
   const [outcome, setOutcome] = useState<Outcome | 'all'>('all');
   const [room, setRoom] = useState(PAGE);
+  const member = useOwner() !== null;
+  const arrivals = useAccount((account) => account.arrivals);
 
   useEffect(() => {
     allGames().then(setGames, () => setGames([]));
-  }, []);
+  }, [member, arrivals]);
 
   if (!games) return <main />;
   if (games.length === 0) {
     return (
-      <Notice title="No games yet" link={{ href: '/', label: 'Play the first one' }}>
-        Every game you play in this browser is kept here, with its story.
+      <Notice title="No games yet" link={{ href: '/', label: 'Play the first one' }} aside={<ImportOffer />}>
+        {member
+          ? 'Every game you play is kept in your account, with its story.'
+          : 'Every game you play in this browser is kept here, with its story.'}
       </Notice>
     );
   }
@@ -51,12 +58,13 @@ export function GamesScreen() {
   return (
     <main className="games">
       <h1 className="text-title font-bold">Games</h1>
+      <ImportOffer />
       <div className="games-filters">
         <label className="flex flex-col gap-1">
           <span className="font-medium">Opponent</span>
           <select className="field" value={against} onChange={(event) => setAgainst(event.target.value)}>
             <option value="everyone">Everyone</option>
-            {ROSTER.map(({ id, name }) => (
+            {(member ? FULL_ROSTER : ROSTER).map(({ id, name }) => (
               <option key={id} value={id}>
                 {name}
               </option>
@@ -87,6 +95,9 @@ export function GamesScreen() {
   );
 }
 
+const strengthOf = ({ id, strength }: BotOpponent) =>
+  id === BISCUIT.id ? BISCUIT.tagline : STRENGTHS.find((each) => each.id === strength)?.label;
+
 function Row({ game }: { game: Game }) {
   const { id, bot, moves, startedAt, result } = game;
   const count = Math.ceil(moves.length / 2);
@@ -105,7 +116,7 @@ function Row({ game }: { game: Game }) {
       <span className="min-w-0">
         <span className="block truncate font-medium">{opponentOf(game)}</span>
         <span className="block text-small text-muted">
-          {bot ? STRENGTHS.find(({ id: strength }) => strength === bot.strength)?.label : 'Two players'}
+          {bot ? strengthOf(bot) : 'Two players'}
         </span>
       </span>
       <span className="games-result">{resultLine(game)}</span>

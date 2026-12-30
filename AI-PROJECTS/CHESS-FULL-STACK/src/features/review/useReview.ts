@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useAccount } from '@/features/account/account';
 import { fromUci } from '@/features/bots/choose';
 import { decide } from '@/features/bots/decide';
 import type { Game, Turn } from '@/features/game/game';
@@ -23,6 +24,8 @@ export function useReview(id: string) {
   const [stage, setStage] = useState<Stage>('loading');
   const [puzzleCount, setPuzzleCount] = useState(0);
   const [attempt, setAttempt] = useState(0);
+  // A game opened by its link on a new device is only here once the account has caught up.
+  const lookAgain = useAccount((account) => (stage === 'missing' ? account.arrivals : 0));
   const latest = useRef(review);
   const engine = useRef<Engine | null>(null);
   const underway = useRef(new Set<string>());
@@ -97,7 +100,7 @@ export function useReview(id: string) {
       current = false;
       dropEngine();
     };
-  }, [id, attempt, change, getEngine, dropEngine]);
+  }, [id, attempt, lookAgain, change, getEngine, dropEngine]);
 
   /** Reads a position in a what-if, once. It also serves for the move it leaves from, if the story is not there yet. */
   const readBranch = useCallback(

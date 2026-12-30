@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { AccountKeeper } from '@/features/account/AccountKeeper';
 import { Dresser } from '@/features/settings/Dresser';
 import { SiteNav } from '@/ui/SiteNav';
 import { SidelineMark } from '@/ui/icons';
@@ -46,12 +47,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <Dresser />
+        <AccountKeeper />
         <div className="curtain" aria-hidden="true" />
         <div className="page">
           <header className="masthead">
             <Link href="/" className="wordmark">
               <SidelineMark />
-              Sideline
+              <span>Sideline</span>
             </Link>
             <SiteNav />
           </header>

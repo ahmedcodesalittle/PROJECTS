@@ -11,7 +11,10 @@ export const BEFORE_FIRST_PAINT = `
   try { look = JSON.parse(localStorage.getItem('${SETTINGS_KEY}') ?? '{}').state ?? {}; } catch {}
   (${dressPage.toString()})(look);
   const page = document.documentElement;
-  try { if (!sessionStorage.getItem('${ARRIVED}')) page.dataset.scene = 'loading'; } catch {}
+  // The loader hands over to a board, so it may only play where there is sure to be one.
+  const atFront = location.pathname === '/';
+  try { if (atFront && !sessionStorage.getItem('${ARRIVED}')) page.dataset.scene = 'loading'; } catch {}
+  if (!atFront && !/^\\/(play|review)\\//.test(location.pathname)) return;
   const board = document.createElement('link');
   board.rel = 'preload';
   board.as = 'image';

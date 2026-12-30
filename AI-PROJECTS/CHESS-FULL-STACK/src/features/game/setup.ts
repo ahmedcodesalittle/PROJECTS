@@ -24,6 +24,10 @@ export const FIRST_SETUP: Setup = {
   turnBoard: true,
 };
 
+/** Biscuit can be left chosen by somebody who has since signed out. */
+export const allowed = (setup: Setup, member: boolean): Setup =>
+  setup.bot === 'biscuit' && !member ? { ...setup, bot: FIRST_SETUP.bot } : setup;
+
 export function optionsFrom(setup: Setup, coin: () => number, ownName = ''): GameOptions {
   const { minutes } = setup;
   if (setup.against === 'person') {

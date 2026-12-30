@@ -4,6 +4,7 @@ import type { Color } from 'chess.js';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { useAccount } from '@/features/account/account';
 import { BoardView } from '@/features/board/BoardView';
 import { useBotOpponent } from '@/features/bots/useBotOpponent';
 import { useSettings } from '@/features/settings/settings';
@@ -31,16 +32,22 @@ const TURN_AFTER = 460;
 
 export function GameScreen({ id }: { id: string }) {
   const { game, position, missing } = useGame();
+  const arrivals = useAccount((account) => account.arrivals);
 
   useEffect(() => {
     useGame.getState().open(id);
     return unlockSoundOnFirstTouch();
   }, [id]);
 
+  // Opened by its link on a new device, a game is only here once the account has caught up.
+  useEffect(() => {
+    if (useGame.getState().missing) useGame.getState().open(id);
+  }, [id, arrivals]);
+
   if (missing) {
     return (
       <Notice title="That game isn't on this device" link={{ href: '/', label: 'Set up a new game' }}>
-        Games are saved in the browser they were played in. It may have been cleared since.
+        Without an account, games are saved in the browser they were played in. It may have been cleared since.
       </Notice>
     );
   }

@@ -4,11 +4,12 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Board } from '@/features/board/Board';
 import { useSettings, useSettled } from '@/features/settings/settings';
+import { useOwner } from '@/lib/owner';
 import { unlockSoundOnFirstTouch } from '@/lib/sound';
 import { SetupPanel } from './SetupPanel';
 import { type Turn, openingPosition } from './game';
 import { useGame } from './gameStore';
-import { FIRST_SETUP, optionsFrom } from './setup';
+import { FIRST_SETUP, allowed, optionsFrom } from './setup';
 
 /** Long enough to watch the first move land before the page changes around it. */
 const FIRST_MOVE = 420;
@@ -17,7 +18,8 @@ export function HomeScreen() {
   const router = useRouter();
   const { begin, move } = useGame.getState();
   const [position, setPosition] = useState(openingPosition);
-  const [setup, setSetup] = useState(FIRST_SETUP);
+  const [chosen, setSetup] = useState(FIRST_SETUP);
+  const setup = allowed(chosen, useOwner() !== null);
   const [leaving, setLeaving] = useState(false);
   const ownName = useSettings((settings) => settings.name);
   const settled = useSettled();

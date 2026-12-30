@@ -75,6 +75,9 @@ export const BISCUIT = { id: 'biscuit', name: 'Biscuit', tagline: 'Rated 100' } 
 
 export const ROSTER = Object.values(BOTS);
 
+/** With the one who only plays people with an account. */
+export const FULL_ROSTER = [...ROSTER, BISCUIT];
+
 export const botName = (id: BotId) => (id === 'biscuit' ? BISCUIT.name : BOTS[id].name);
 
 export const STRENGTHS: { id: Strength; label: string }[] = [

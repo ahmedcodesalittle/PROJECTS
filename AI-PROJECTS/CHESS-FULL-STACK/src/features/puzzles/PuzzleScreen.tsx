@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useAccount } from '@/features/account/account';
 import { BoardView } from '@/features/board/BoardView';
 import { ViewSwitch } from '@/features/board/ViewSwitch';
 import { type Turn, positionAfter } from '@/features/game/game';
@@ -20,6 +21,7 @@ type Loaded = { queue: Puzzle[]; waiting: Puzzle | null; any: boolean };
 export function PuzzleScreen() {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [index, setIndex] = useState(0);
+  const arrivals = useAccount((account) => account.arrivals);
 
   useEffect(() => {
     const now = Date.now();
@@ -27,10 +29,13 @@ export function PuzzleScreen() {
       .catch(() => [])
       .then((puzzles) => {
         const waiting = puzzles.find(({ streak, due }) => streak !== null && due > now) ?? null;
-        setLoaded({ queue: puzzles.filter((puzzle) => isDue(puzzle, now)), waiting, any: puzzles.length > 0 });
+        const fresh = { queue: puzzles.filter((puzzle) => isDue(puzzle, now)), waiting, any: puzzles.length > 0 };
+        // Puzzles arriving from another device must not swap the one being solved.
+        setLoaded((current) => (current?.queue.length ? current : fresh));
       });
-    return unlockSoundOnFirstTouch();
-  }, []);
+  }, [arrivals]);
+
+  useEffect(() => unlockSoundOnFirstTouch(), []);
 
   if (!loaded) return <main />;
 
